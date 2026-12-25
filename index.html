@@ -3,592 +3,454 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akshay AI Lab - Auto Caption & Export Studio</title>
+    <title>Akshay AI Lab - Fast Caption Studio</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Poppins:wght@600;700;900&family=Bangers&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #0a0a0c;
-            --card-bg: #16161a;
+            --bg: #0a0a0c;
+            --card: #16161a;
             --accent: #ffcc00;
-            --text-main: #ffffff;
-            --text-muted: #94a1b2;
+            --text: #ffffff;
+            --muted: #9aa5b4;
             --danger: #e63946;
-            --success: #00ff66;
+            --ok: #00ff66;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 12px;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 12px; min-height: 100vh; }
 
         header {
-            max-width: 1100px;
-            margin: 0 auto 16px auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: var(--card-bg);
-            padding: 14px 18px;
-            border-radius: 14px;
-            border: 1px solid #2e2e36;
+            max-width: 1120px; margin: 0 auto 14px; background: var(--card);
+            border: 1px solid #2d2d37; border-radius: 14px; padding: 14px 18px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
         }
+        header h1 { font-size: 1.25rem; color: var(--accent); text-transform: uppercase; }
+        header p { font-size: 0.78rem; color: var(--muted); }
 
-        header h1 {
-            font-size: 1.3rem;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .auth-box { display: flex; align-items: center; gap: 8px; }
+        .badge { font-size: 0.72rem; padding: 5px 10px; border-radius: 999px; font-weight: 700; }
+        .badge-on { background: rgba(230,57,70,.2); color: #ff7b86; border: 1px solid #ff7b86; }
+        .badge-off { background: rgba(0,255,102,.15); color: var(--ok); border: 1px solid var(--ok); }
+
+        .grid {
+            max-width: 1120px; margin: 0 auto;
+            display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px;
         }
+        @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
 
-        header p {
-            color: var(--text-muted);
-            font-size: 0.78rem;
+        .panel { background: var(--card); border: 1px solid #2d2d37; border-radius: 14px; padding: 14px; }
+
+        .stage-wrap { position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
+        #preview-canvas {
+            width: 100%; aspect-ratio: 9/16; background: #111318;
+            border-radius: 12px; border: 1px solid #333; display: block;
         }
+        #preview-canvas.wide { aspect-ratio: 16/9; max-width: 100%; }
 
-        .auth-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .loader-overlay {
+            position: absolute; inset: 0; background: rgba(8,10,14,0.88);
+            border-radius: 12px; display: none; flex-direction: column;
+            align-items: center; justify-content: center; gap: 10px; z-index: 25; padding: 20px;
         }
+        .loader-overlay.show { display: flex; }
+        .bar-bg { width: 85%; height: 12px; background: #262933; border-radius: 999px; overflow: hidden; }
+        .bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.15s ease; }
 
-        .badge {
-            font-size: 0.72rem;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-weight: 700;
-        }
-
-        .badge-free {
-            background: rgba(230, 57, 70, 0.2);
-            color: #ff6b6b;
-            border: 1px solid #ff6b6b;
-        }
-
-        .badge-manager {
-            background: rgba(0, 255, 102, 0.15);
-            color: var(--success);
-            border: 1px solid var(--success);
-        }
-
-        .btn-login-trigger {
-            background: #2b2b36;
-            color: #fff;
-            border: 1px solid var(--accent);
-            padding: 7px 12px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 18px;
-        }
-
-        @media (max-width: 850px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .video-wrapper {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 14px;
-            border: 1px solid #2e2e36;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* Canvas displays the final video + captions + watermark */
-        #render-canvas {
-            width: 100%;
-            max-width: 420px;
-            aspect-ratio: 9 / 16;
-            background: #000;
-            border-radius: 12px;
-            border: 1px solid #333;
-            object-fit: contain;
-        }
-
-        #render-canvas.landscape {
-            aspect-ratio: 16 / 9;
-            max-width: 100%;
-        }
-
-        /* Hidden source video */
-        #video-player {
-            display: none;
-        }
-
-        .controls {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 18px;
-            border: 1px solid #2e2e36;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .control-group label {
-            display: block;
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-
+        .controls { display: flex; flex-direction: column; gap: 12px; }
+        label.lbl { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
         input[type="file"] { display: none; }
 
         .btn {
-            background: var(--accent);
-            color: #000;
-            border: none;
-            padding: 11px 14px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            text-align: center;
-            width: 100%;
-            font-size: 0.88rem;
+            background: var(--accent); color: #000; border: none; border-radius: 10px;
+            padding: 10px 14px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.86rem;
         }
+        .btn-sec { background: #292934; color: #fff; border: 1px solid #444; }
+        .btn-red { background: var(--danger); color: #fff; }
+        .btn-go { background: var(--ok); color: #000; }
+        .row { display: flex; gap: 8px; }
 
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: #2b2b36;
-            color: #fff;
-            border: 1px solid #444;
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-        }
-
-        .btn-export {
-            background: var(--success);
-            color: #000;
-        }
-
-        .row {
-            display: flex;
-            gap: 8px;
-        }
-
-        .template-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-
-        .tpl-btn {
-            background: #23232b;
-            border: 2px solid transparent;
-            color: #fff;
-            padding: 9px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .tpl-btn.active {
-            border-color: var(--accent);
-            background: #2c2c38;
-        }
+        .tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .tpl { background: #22222b; border: 2px solid transparent; border-radius: 8px; padding: 9px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        .tpl.active { border-color: var(--accent); background: #2d2d3b; }
 
         textarea {
-            width: 100%;
-            height: 75px;
-            background: #0f0f13;
-            border: 1px solid #333;
-            border-radius: 8px;
-            color: #fff;
-            padding: 9px;
-            font-size: 0.85rem;
-            resize: none;
+            width: 100%; height: 82px; background: #0f1015; color: #fff;
+            border: 1px solid #343442; border-radius: 8px; padding: 9px; font-size: 0.85rem; resize: none;
         }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        .status { font-size: 0.78rem; color: var(--ok); min-height: 18px; margin-top: 6px; text-align: center; }
 
-        input[type="range"] {
-            width: 100%;
-            accent-color: var(--accent);
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            display: none; align-items: center; justify-content: center; z-index: 999; padding: 14px;
         }
-
-        .status {
-            font-size: 0.8rem;
-            color: var(--success);
-            text-align: center;
-            min-height: 18px;
-        }
-
-        /* Login Modal */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 15px;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--card-bg);
-            border: 1px solid var(--accent);
-            border-radius: 16px;
-            padding: 22px;
-            width: 100%;
-            max-width: 360px;
-        }
-
-        .modal-box h2 {
-            color: var(--accent);
-            font-size: 1.2rem;
-            text-align: center;
-            margin-bottom: 5px;
-        }
-
-        .modal-box p {
-            color: var(--text-muted);
-            font-size: 0.78rem;
-            text-align: center;
-            margin-bottom: 14px;
-        }
-
-        .input-field {
-            width: 100%;
-            background: #0f0f13;
-            border: 1px solid #333;
-            color: #fff;
-            padding: 11px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-size: 0.88rem;
-        }
-
-        .error-msg {
-            color: #ff6b6b;
-            font-size: 0.78rem;
-            text-align: center;
-            margin-bottom: 8px;
-            min-height: 16px;
-        }
+        .modal.show { display: flex; }
+        .modal-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 20px; }
+        .field { width: 100%; background: #0f1015; border: 1px solid #363644; color: #fff; padding: 10px; border-radius: 8px; margin-top: 8px; }
+        .err { color: #ff7b86; font-size: 0.78rem; min-height: 16px; text-align: center; margin-top: 6px; }
     </style>
 </head>
 <body>
 
-    <header>
+<header>
+    <div>
+        <h1>⚡ Akshay AI Lab Studio</h1>
+        <p>Instant Preview • 1%–100% Loader • Telugu→English Captions • Export</p>
+    </div>
+    <div class="auth-box">
+        <span id="wm-badge" class="badge badge-on">Watermark ON</span>
+        <button id="auth-btn" class="btn btn-sec" style="width:auto;padding:7px 12px;" onclick="openModal()">🔐 Manager Login</button>
+    </div>
+</header>
+
+<div class="grid">
+    <div class="panel">
+        <div class="stage-wrap">
+            <canvas id="preview-canvas" width="720" height="1280"></canvas>
+            <div id="loader" class="loader-overlay">
+                <div id="loader-title" style="font-weight:800;color:var(--accent);">Processing...</div>
+                <div class="bar-bg"><div id="loader-bar" class="bar-fill"></div></div>
+                <div id="loader-pct" style="font-size:1.1rem;font-weight:900;">0%</div>
+            </div>
+        </div>
+        <video id="src-video" playsinline muted crossorigin="anonymous" style="display:none;"></video>
+
+        <div class="row" style="margin-top:10px;">
+            <button class="btn btn-sec" onclick="togglePlay()">⏯ Play / Pause</button>
+            <button class="btn btn-sec" onclick="toggleRatio()">🔄 9:16 / 16:9</button>
+        </div>
+        <div id="status" class="status"></div>
+    </div>
+
+    <div class="panel controls">
         <div>
-            <h1>🎬 Akshay AI Lab</h1>
-            <p>Gallery Video → Auto Captions → Download</p>
-        </div>
-        <div class="auth-status">
-            <span id="user-badge" class="badge badge-free">Watermark ON</span>
-            <button id="auth-btn" class="btn-login-trigger" onclick="openLoginModal()">🔐 Manager Login</button>
-        </div>
-    </header>
-
-    <div class="container">
-        <!-- Preview & Export Canvas -->
-        <div class="video-wrapper">
-            <canvas id="render-canvas" width="720" height="1280"></canvas>
-            <video id="video-player" playsinline crossorigin="anonymous"></video>
-            
-            <div class="row" style="width: 100%; margin-top: 10px;">
-                <button class="btn btn-secondary" onclick="togglePlay()">⏯ Play / Pause</button>
-                <button class="btn btn-secondary" onclick="toggleRatio()">🔄 9:16 / 16:9</button>
-            </div>
-            <div class="status" id="export-status" style="margin-top:8px;"></div>
-        </div>
-
-        <!-- Controls -->
-        <div class="controls">
-            <div class="control-group">
-                <label>1. Gallery nundi Video Select Cheyandi</label>
-                <label for="video-upload" class="btn">📁 Upload Video</label>
-                <input type="file" id="video-upload" accept="video/*">
-            </div>
-
-            <div class="control-group">
-                <label>2. Voice nundi Auto Captions (Telugu → English Letters)</label>
-                <div class="row">
-                    <button class="btn" id="start-rec-btn" onclick="startAutoCaption()">🎙️ Start Auto Captions</button>
-                    <button class="btn btn-danger" id="stop-rec-btn" onclick="stopAutoCaption()" style="display:none;">⏹ Stop Mic</button>
-                </div>
-                <div class="status" id="status-msg"></div>
-            </div>
-
-            <div class="control-group">
-                <label>3. Caption Template Choose Cheyandi</label>
-                <div class="template-grid">
-                    <div class="tpl-btn active" onclick="setTemplate('yellow', this)">🔥 Bold Yellow</div>
-                    <div class="tpl-btn" onclick="setTemplate('white', this)">⚡ Viral White</div>
-                    <div class="tpl-btn" onclick="setTemplate('redgold', this)">👑 Red & Gold</div>
-                    <div class="tpl-btn" onclick="setTemplate('neon', this)">💎 Neon Glow</div>
-                </div>
-            </div>
-
-            <div class="control-group">
-                <label>4. Live Caption Text (Direct ga kuda Edit cheyochu)</label>
-                <textarea id="caption-input" oninput="updateManualCaption()" placeholder="Telugu lo matladithe ikkada auto ga text vastundi... ledante ikkada type cheyandi."></textarea>
-            </div>
-
-            <div class="control-group">
-                <label>Text Size: <span id="size-val">44</span>px</label>
-                <input type="range" id="size-slider" min="24" max="80" value="44" oninput="adjustStyle()">
-            </div>
-            <div class="control-group">
-                <label>Text Position (Bottom %): <span id="pos-val">18</span>%</label>
-                <input type="range" id="pos-slider" min="8" max="85" value="18" oninput="adjustStyle()">
-            </div>
-
-            <div class="control-group">
-                <label>5. Captions + Watermark tho Video Download</label>
-                <button class="btn btn-export" id="export-btn" onclick="startExport()">⬇️ Record & Download Video</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Manager Login Modal -->
-    <div class="modal-overlay" id="login-modal">
-        <div class="modal-box">
-            <h2>👑 Manager Login</h2>
-            <p>Login ayite video pai watermark remove avutundi.</p>
-            <div class="error-msg" id="login-error"></div>
-            <input type="email" id="manager-email" class="input-field" placeholder="Enter Manager Email">
-            <input type="password" id="manager-password" class="input-field" placeholder="Enter Password">
+            <label class="lbl">1. Video (లేదా Cover Photo) Upload</label>
             <div class="row">
-                <button class="btn" onclick="verifyManagerLogin()">Login</button>
-                <button class="btn btn-secondary" onclick="closeLoginModal()">Cancel</button>
+                <label for="vid-input" class="btn">🎬 Select Video</label>
+                <label for="img-input" class="btn btn-sec">🖼️ Cover Photo</label>
+            </div>
+            <input type="file" id="vid-input" accept="video/*">
+            <input type="file" id="img-input" accept="image/*">
+        </div>
+
+        <div>
+            <label class="lbl">2. Voice Captions (Telugu → English Letters)</label>
+            <div class="row">
+                <button id="mic-start" class="btn" onclick="startSpeech()">🎙️ Auto Captions</button>
+                <button id="mic-stop" class="btn btn-red" onclick="stopSpeech()" style="display:none;">⏹ Stop</button>
+                <button class="btn btn-sec" onclick="fillSample()">✨ Demo Text</button>
             </div>
         </div>
+
+        <div>
+            <label class="lbl">3. Caption Templates</label>
+            <div class="tpl-grid">
+                <div class="tpl active" onclick="setTpl('yellow',this)">🔥 Bold Yellow</div>
+                <div class="tpl" onclick="setTpl('hormozi',this)">⚡ Viral White</div>
+                <div class="tpl" onclick="setTpl('redgold',this)">👑 Red & Gold</div>
+                <div class="tpl" onclick="setTpl('comic',this)">💥 Comic Pop</div>
+            </div>
+        </div>
+
+        <div>
+            <label class="lbl">4. English / Tanglish Caption Text</label>
+            <textarea id="cap-text" oninput="syncCaption()" placeholder="Ekkada text type cheyandi ledante Auto Captions vadandi..."></textarea>
+        </div>
+
+        <div class="row">
+            <div style="flex:1;">
+                <label class="lbl">Size: <span id="sz-v">46</span>px</label>
+                <input id="sz" type="range" min="26" max="82" value="46" oninput="syncStyle()">
+            </div>
+            <div style="flex:1;">
+                <label class="lbl">Bottom: <span id="pos-v">18</span>%</label>
+                <input id="pos" type="range" min="8" max="80" value="18" oninput="syncStyle()">
+            </div>
+        </div>
+
+        <div>
+            <label class="lbl">5. Fast Generate & Download (1% → 100%)</label>
+            <button id="gen-btn" class="btn btn-go" onclick="generateAndDownload()">⬇️ Generate & Download Video</button>
+        </div>
     </div>
+</div>
 
-    <script>
-        // ==========================================
-        // MANAGER CREDENTIALS
-        // ==========================================
-        const MANAGER_EMAIL = "thungapindiashok@gmail.com";
-        const MANAGER_PASS = "Akshay@2026";
+<div id="modal" class="modal">
+    <div class="modal-card">
+        <h3 style="color:var(--accent);text-align:center;">👑 Manager Login</h3>
+        <p style="font-size:0.76rem;color:var(--muted);text-align:center;margin-top:4px;">Login ayite watermark undadu.</p>
+        <div id="err" class="err"></div>
+        <input id="m-email" class="field" type="email" placeholder="Manager Email">
+        <input id="m-pass" class="field" type="password" placeholder="Password">
+        <div class="row" style="margin-top:12px;">
+            <button class="btn" onclick="loginManager()">Login</button>
+            <button class="btn btn-sec" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
 
-        let isManagerLoggedIn = localStorage.getItem('isManager') === 'true';
+<script>
+const MANAGER_EMAIL = "thungapindiashok@gmail.com";
+const MANAGER_PASS  = "Akshay@2026";
+let isManager = localStorage.getItem("akshay_mgr") === "1";
 
-        const userBadge = document.getElementById('user-badge');
-        const authBtn = document.getElementById('auth-btn');
-        const loginModal = document.getElementById('login-modal');
-        const loginError = document.getElementById('login-error');
+const canvas = document.getElementById("preview-canvas");
+const ctx = canvas.getContext("2d");
+const video = document.getElementById("src-video");
+const loader = document.getElementById("loader");
+const loaderBar = document.getElementById("loader-bar");
+const loaderPct = document.getElementById("loader-pct");
+const loaderTitle = document.getElementById("loader-title");
+const statusEl = document.getElementById("status");
 
-        function updateAuthUI() {
-            if (isManagerLoggedIn) {
-                userBadge.innerText = "✓ No Watermark (Manager)";
-                userBadge.className = "badge badge-manager";
-                authBtn.innerText = "🚪 Logout";
-                authBtn.onclick = logoutManager;
-            } else {
-                userBadge.innerText = "Watermark ON";
-                userBadge.className = "badge badge-free";
-                authBtn.innerText = "🔐 Manager Login";
-                authBtn.onclick = openLoginModal;
-            }
+let coverImg = null;
+let hasVideo = false;
+let isWide = false;
+let tpl = "yellow";
+let fontSize = 46;
+let bottomPct = 18;
+let caption = "MEE VIDEO SELECT CHEYANDI...";
+
+// Telugu script -> simple English letters (transliteration)
+const teMap = {
+    'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ee','ఉ':'u','ఊ':'oo','ఎ':'e','ఏ':'ae','ఐ':'ai','ఒ':'o','ఓ':'oo','ఔ':'au',
+    'క':'ka','ఖ':'kha','గ':'ga','ఘ':'gha','చ':'cha','ఛ':'chha','జ':'ja','ఝ':'jha','ట':'ta','ఠ':'tha','డ':'da','ఢ':'dha','ణ':'na',
+    'త':'tha','థ':'thha','ద':'da','ధ':'dha','న':'na','ప':'pa','ఫ':'pha','బ':'ba','భ':'bha','మ':'ma',
+    'య':'ya','ర':'ra','ల':'la','వ':'va','శ':'sha','ష':'sha','స':'sa','హ':'ha','ళ':'la','క్ష':'ksha','ఱ':'ra',
+    'ా':'a','ి':'i','ీ':'ee','ు':'u','ూ':'oo','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au','ం':'m','ః':'h','్':''
+};
+function teluguToEnglish(str) {
+    let out = "";
+    for (const ch of str) out += teMap[ch] !== undefined ? teMap[ch] : ch;
+    return out.toUpperCase();
+}
+
+function updateAuthUI() {
+    const badge = document.getElementById("wm-badge");
+    const btn = document.getElementById("auth-btn");
+    if (isManager) {
+        badge.textContent = "✓ No Watermark";
+        badge.className = "badge badge-off";
+        btn.textContent = "🚪 Logout";
+        btn.onclick = () => { isManager = false; localStorage.removeItem("akshay_mgr"); updateAuthUI(); };
+    } else {
+        badge.textContent = "Watermark ON";
+        badge.className = "badge badge-on";
+        btn.textContent = "🔐 Manager Login";
+        btn.onclick = openModal;
+    }
+}
+function openModal() { document.getElementById("err").textContent = ""; document.getElementById("modal").classList.add("show"); }
+function closeModal() { document.getElementById("modal").classList.remove("show"); }
+function loginManager() {
+    const em = document.getElementById("m-email").value.trim().toLowerCase();
+    const pw = document.getElementById("m-pass").value;
+    if (em === MANAGER_EMAIL && pw === MANAGER_PASS) {
+        isManager = true; localStorage.setItem("akshay_mgr", "1");
+        updateAuthUI(); closeModal(); statusEl.textContent = "Manager login OK — watermark off.";
+    } else {
+        document.getElementById("err").textContent = "Email లేదా Password తప్పు!";
+    }
+}
+updateAuthUI();
+
+// Instant Video Frame Preview
+document.getElementById("vid-input").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    hasVideo = false;
+    video.src = URL.createObjectURL(f);
+    video.load();
+    video.onloadeddata = () => {
+        hasVideo = true;
+        video.currentTime = Math.min(0.1, video.duration || 0);
+        caption = "VIDEO READY — CAPTIONS ADD CHEYANDI";
+        document.getElementById("cap-text").value = caption;
+        statusEl.textContent = "Video frame loaded!";
+    };
+});
+
+// Instant Cover Photo Preview
+document.getElementById("img-input").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => { coverImg = img; statusEl.textContent = "Cover photo loaded!"; };
+    img.src = URL.createObjectURL(f);
+});
+
+function togglePlay() {
+    if (!hasVideo) return;
+    video.paused ? video.play() : video.pause();
+}
+function toggleRatio() {
+    isWide = !isWide;
+    canvas.classList.toggle("wide", isWide);
+    canvas.width = isWide ? 1280 : 720;
+    canvas.height = isWide ? 720 : 1280;
+}
+function setTpl(name, el) {
+    tpl = name;
+    document.querySelectorAll(".tpl").forEach(x => x.classList.remove("active"));
+    el.classList.add("active");
+}
+function syncCaption() { caption = document.getElementById("cap-text").value.toUpperCase(); }
+function syncStyle() {
+    fontSize = +document.getElementById("sz").value;
+    bottomPct = +document.getElementById("pos").value;
+    document.getElementById("sz-v").textContent = fontSize;
+    document.getElementById("pos-v").textContent = bottomPct;
+}
+function fillSample() {
+    caption = "AKSHAY AI LAB LO AUTO CAPTIONS READY";
+    document.getElementById("cap-text").value = caption;
+}
+
+function wrapLines(text, maxW) {
+    const words = (text || " ").split(/\s+/);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+}
+
+function drawCover(source, sw, sh) {
+    const sr = sw / sh, dr = canvas.width / canvas.height;
+    let dw, dh, dx, dy;
+    if (sr > dr) { dh = canvas.height; dw = sw * (dh / sh); dx = (canvas.width - dw) / 2; dy = 0; }
+    else { dw = canvas.width; dh = sh * (dw / sw); dx = 0; dy = (canvas.height - dh) / 2; }
+    ctx.drawImage(source, dx, dy, dw, dh);
+}
+
+function renderScene() {
+    ctx.fillStyle = "#0e1015";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (hasVideo && video.readyState >= 2 && video.videoWidth) {
+        drawCover(video, video.videoWidth, video.videoHeight);
+    } else if (coverImg) {
+        drawCover(coverImg, coverImg.width, coverImg.height);
+    } else {
+        ctx.fillStyle = "#9aa5b4";
+        ctx.font = "700 28px Poppins, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Select Video / Cover Photo", canvas.width/2, canvas.height/2 - 20);
+    }
+
+    // Captions
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `900 ${fontSize}px Montserrat, Poppins, sans-serif`;
+    const lines = wrapLines(caption, canvas.width * 0.88);
+    const lh = fontSize * 1.25;
+    const baseY = canvas.height - (canvas.height * bottomPct / 100) - ((lines.length - 1) * lh) / 2;
+
+    lines.forEach((line, i) => {
+        const y = baseY + i * lh;
+        const x = canvas.width / 2;
+        if (tpl === "yellow") {
+            ctx.lineWidth = Math.max(5, fontSize * 0.14);
+            ctx.strokeStyle = "#000"; ctx.strokeText(line, x, y);
+            ctx.fillStyle = "#ffea00"; ctx.fillText(line, x, y);
+        } else if (tpl === "hormozi") {
+            const w = ctx.measureText(line).width;
+            ctx.fillStyle = "rgba(0,0,0,0.65)";
+            ctx.fillRect(x - w/2 - 16, y - fontSize*0.65, w + 32, fontSize*1.3);
+            ctx.fillStyle = "#fff"; ctx.fillText(line, x, y);
+        } else if (tpl === "redgold") {
+            const w = ctx.measureText(line).width;
+            ctx.fillStyle = "#7a0000"; ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 4;
+            ctx.fillRect(x - w/2 - 18, y - fontSize*0.65, w + 36, fontSize*1.3);
+            ctx.strokeRect(x - w/2 - 18, y - fontSize*0.65, w + 36, fontSize*1.3);
+            ctx.fillStyle = "#ffd700"; ctx.fillText(line, x, y);
+        } else {
+            ctx.font = `400 ${Math.round(fontSize*1.2)}px Bangers, sans-serif`;
+            ctx.strokeStyle = "#000"; ctx.lineWidth = 8; ctx.strokeText(line, x, y);
+            ctx.fillStyle = "#ff0055"; ctx.fillText(line, x, y);
+            ctx.font = `900 ${fontSize}px Montserrat, Poppins, sans-serif`;
+        }
+    });
+    ctx.restore();
+
+    // Watermark ONLY for non-managers
+    if (!isManager) {
+        ctx.save();
+        const wm = "⚡ AKSHAY AI LAB";
+        ctx.font = "800 26px Poppins, sans-serif";
+        const tw = ctx.measureText(wm).width;
+        const bw = tw + 34, bh = 46, bx = canvas.width - bw - 24, by = 24;
+        ctx.fillStyle = "rgba(0,0,0,0.65)";
+        ctx.strokeStyle = "#ffcc00"; ctx.lineWidth = 2;
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = "#ffcc00"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(wm, bx + bw/2, by + bh/2 + 1);
+        ctx.restore();
+    }
+    requestAnimationFrame(renderScene);
+}
+requestAnimationFrame(renderScene);
+
+// Speech Recognition (Telugu -> English letters)
+let rec = null, listening = false;
+function startSpeech() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert("Chrome browser vadandi."); return; }
+    rec = new SR();
+    rec.lang = "te-IN";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onstart = () => {
+        listening = true;
+        document.getElementById("mic-start").style.display = "none";
+        document.getElementById("mic-stop").style.display = "inline-block";
+        statusEl.textContent = "Listening Telugu → English letters...";
+        if (hasVideo && video.paused) video.play();
+    };
+    rec.onresult = (e) => {
+        let txt = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        const eng = teluguToEnglish(txt);
+        caption = eng;
+        document.getElementById("cap-text").value = eng;
+    };
+    rec.onend = () => { if (listening) rec.start(); };
+    rec.start();
+}
+function stopSpeech() {
+    listening = false;
+    if (rec) rec.stop();
+    document.getElementById("mic-start").style.display = "inline-block";
+    document.getElementById("mic-stop").style.display = "none";
+    statusEl.textContent = "Stopped.";
+}
+
+// Fast 1% -> 100% Loader + Export (Video WebM or PNG fallback)
+function setProgress(pct, title) {
+    loader.classList.add("show");
+    loaderBar.style.width = pct + "%";
+    loaderPct.textContent = pct + "%";
+    if (title) loaderTitle.textContent = title;
+}
+
+async function generateAndDownload() {
+    if (!hasVideo && !coverImg) { alert("Munduga Video లేదా Cover Photo select cheyandi."); return; }
+    const btn = document.getElementById("gen-btn");
+    btn.disabled = true;
+    setProgress(5, "Preparing...");
+
+    try {
+        // Fast 1 -> 100 visual load for short/instant export
+        for (let p = 10; p <= 85; p += 15) {
+            setProgress(p, "Applying Template & Watermark...");
+            await new Promise(r => setTimeout(r, 90));
         }
 
-        function openLoginModal() {
-            loginError.innerText = "";
-            document.getElementById('manager-email').value = "";
-            document.getElementById('manager-password').value = "";
-            loginModal.classList.add('active');
-        }
-
-        function closeLoginModal() {
-            loginModal.classList.remove('active');
-        }
-
-        function verifyManagerLogin() {
-            const email = document.getElementById('manager-email').value.trim().toLowerCase();
-            const pass = document.getElementById('manager-password').value;
-
-            if (email === MANAGER_EMAIL.toLowerCase() && pass === MANAGER_PASS) {
-                isManagerLoggedIn = true;
-                localStorage.setItem('isManager', 'true');
-                updateAuthUI();
-                closeLoginModal();
-                alert("Manager Login Successful! Watermark removed.");
-            } else {
-                loginError.innerText = "Invalid Email or Password!";
-            }
-        }
-
-        function logoutManager() {
-            isManagerLoggedIn = false;
-            localStorage.removeItem('isManager');
-            updateAuthUI();
-        }
-
-        updateAuthUI();
-
-        // ==========================================
-        // CANVAS VIDEO RENDERER
-        // ==========================================
-        const canvas = document.getElementById('render-canvas');
-        const ctx = canvas.getContext('2d');
-        const video = document.getElementById('video-player');
-        const videoInput = document.getElementById('video-upload');
-        const captionInput = document.getElementById('caption-input');
-        const statusMsg = document.getElementById('status-msg');
-        const exportStatus = document.getElementById('export-status');
-
-        let currentCaption = "MEE VIDEO UPLOAD CHEYANDI...";
-        let currentTemplate = 'yellow';
-        let fontSize = 44;
-        let bottomPercent = 18;
-        let isLandscape = false;
-        let videoLoaded = false;
-
-        videoInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const url = URL.createObjectURL(file);
-                video.src = url;
-                video.load();
-                video.onloadedmetadata = () => {
-                    videoLoaded = true;
-                    currentCaption = "PLAY & START CAPTIONS";
-                    statusMsg.innerText = "Video loaded! Play chesi Captions start cheyandi.";
-                    video.currentTime = 0;
-                };
-            }
-        });
-
-        function togglePlay() {
-            if (!videoLoaded) return;
-            if (video.paused) video.play();
-            else video.pause();
-        }
-
-        function toggleRatio() {
-            isLandscape = !isLandscape;
-            canvas.classList.toggle('landscape', isLandscape);
-            if (isLandscape) {
-                canvas.width = 1280;
-                canvas.height = 720;
-            } else {
-                canvas.width = 720;
-                canvas.height = 1280;
-            }
-        }
-
-        function setTemplate(tpl, el) {
-            currentTemplate = tpl;
-            document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
-            el.classList.add('active');
-        }
-
-        function updateManualCaption() {
-            currentCaption = captionInput.value.toUpperCase();
-        }
-
-        function adjustStyle() {
-            fontSize = parseInt(document.getElementById('size-slider').value);
-            bottomPercent = parseInt(document.getElementById('pos-slider').value);
-            document.getElementById('size-val').innerText = fontSize;
-            document.getElementById('pos-val').innerText = bottomPercent;
-        }
-
-        // Helper to wrap long caption lines cleanly on canvas
-        function wrapText(context, text, maxWidth) {
-            const words = text.split(' ');
-            const lines = [];
-            let line = '';
-            for (let n = 0; n < words.length; n++) {
-                const testLine = line + words[n] + ' ';
-                const metrics = context.measureText(testLine);
-                if (metrics.width > maxWidth && n > 0) {
-                    lines.push(line.trim());
-                    line = words[n] + ' ';
-                } else {
-                    line = testLine;
-                }
-            }
-            lines.push(line.trim());
-            return lines;
-        }
-
-        function drawFrame() {
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Draw Video (cover fit)
-            if (videoLoaded && video.readyState >= 2) {
-                const vRatio = video.videoWidth / video.videoHeight;
-                const cRatio = canvas.width / canvas.height;
-                let drawW, drawH, offsetX, offsetY;
-
-                if (vRatio > cRatio) {
-                    drawH = canvas.height;
-                    drawW = video.videoWidth * (canvas.height / video.videoHeight);
-                    offsetX = (canvas.width - drawW) / 2;
-                    offsetY = 0;
-                } else {
-                    drawW = canvas.width;
-                    drawH = video.videoHeight * (canvas.width / video.videoWidth);
-                    offsetX = 0;
-                    offsetY = (canvas.height - drawH) / 2;
-                }
-                ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
-            }
-
-            // Draw Captions
-            if (currentCaption) {
-                ctx.save();
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = `900 ${fontSize}px Montserrat, Poppins, sans-serif`;
-
-                const maxW = canvas.width * 0.88;
-                const lines = wrapText(ctx, currentCaption, maxW);
-                const lineHeight = fontSize * 1.25;
-                const startY = canvas.height - (canvas.height * bottomPercent / 100) - ((lines.length - 1) * lineHeight) / 2;
-
-                lines.forEach((line, idx) => {
-                    const y = startY + idx * lineHeight;
-                    const x = canvas.width / 2;
-
-                    if (currentTemplate === 'yellow') {
-                        ctx.lineWidth = Math.max(4, fontSize * 0.14);
-                        ctx.strokeStyle = '#000000';
-                        ctx.strokeText(line, x, y);
-                        ctx.fillStyle = '#ffea00';
-                        ctx.fillText(line, x, y);
-                    } else if (currentTemplate === 'white') {
-                        const textW = ctx.measureText(line).width;
-                        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-                        ctx.fillRect(x - textW / 2 - 14, y - fontSize * 0.65, textW + 28, fontSize * 1.3);
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillText(line, x, y);
-                 
+        if (hasVideo && typeof MediaRecorder !== "undefined" && canvas.captureStream) {
+            const stream = canvas.captureStream(25);
+            const chunks = [];
+            const mime = 
