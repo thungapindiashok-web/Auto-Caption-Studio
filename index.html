@@ -1,251 +1,294 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akshay AI Lab - Fast Studio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Poppins:wght@600;700;900&family=Bangers&display=swap" rel="stylesheet">
+  <title>Akshay AI Lab — Auto Caption Studio</title>
   <style>
-    :root{--bg:#090a0d;--card:#15161c;--accent:#ffcc00;--ok:#00ff66;--danger:#e63946;--muted:#9aa5b4}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif}
-    body{background:var(--bg);color:#fff;padding:10px;min-height:100vh}
-    header{max-width:1120px;margin:0 auto 12px;background:var(--card);border:1px solid #2b2d38;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-    header h1{font-size:1.15rem;color:var(--accent)}
-    .badge{font-size:.72rem;padding:4px 10px;border-radius:999px;font-weight:700}
-    .on{background:rgba(230,57,70,.2);color:#ff7b86;border:1px solid #ff7b86}
-    .off{background:rgba(0,255,102,.15);color:var(--ok);border:1px solid var(--ok)}
-
-    .grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    @media(max-width:860px){.grid{grid-template-columns:1fr}}
-    .panel{background:var(--card);border:1px solid #2b2d38;border-radius:14px;padding:12px}
-
-    /* Instant Layer Stage (Never stays blank black after upload) */
-    .stage{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:9/16;background:#12141a;border-radius:12px;overflow:hidden;border:1px solid #343746}
-    .stage.wide{aspect-ratio:16/9;max-width:100%}
-    .stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-    .stage video.show,.stage img.show{display:block}
-
-    .cap{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:92%;text-align:center;z-index:10;pointer-events:none;line-height:1.18;word-break:break-word}
-    .t-yellow{font-family:'Montserrat',sans-serif;font-weight:900;font-size:30px;color:#ffea00;text-transform:uppercase;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
-    .t-white{font-family:'Montserrat',sans-serif;font-weight:900;font-size:28px;color:#fff;text-transform:uppercase;background:rgba(0,0,0,.68);padding:6px 12px;border-radius:8px}
-    .t-redgold{font-family:'Poppins',sans-serif;font-weight:900;font-size:26px;color:#ffd700;text-transform:uppercase;background:linear-gradient(135deg,#990000,#3d0000);border:2px solid #ffd700;padding:6px 12px;border-radius:10px}
-    .t-comic{font-family:'Bangers',cursive;font-size:38px;color:#ff0055;letter-spacing:1.5px;text-shadow:3px 3px 0 #000,-1px -1px 0 #fff}
-
-    .wm{position:absolute;top:14px;right:14px;z-index:15;background:rgba(0,0,0,.68);border:1px solid var(--accent);color:var(--accent);padding:5px 10px;border-radius:7px;font-size:12px;font-weight:800;pointer-events:none}
-    .wm.hide{display:none}
-
-    /* Fast Circle 1% -> 100% Loader */
-    .loader{position:absolute;inset:0;background:rgba(0,0,0,.84);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-    .loader.show{display:flex}
-    .ring{width:110px;height:110px;transform:rotate(-90deg)}
-    .ring circle{fill:none;stroke-width:9}
-    .ring .bg{stroke:#2a2d3a}
-    .ring .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:301.59;stroke-dashoffset:301.59;transition:stroke-dashoffset .05s linear}
-    .pct{position:relative;margin-top:-74px;margin-bottom:44px;font-size:1.35rem;font-weight:900}
-
-    .controls{display:flex;flex-direction:column;gap:10px}
-    .lbl{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px;font-weight:600}
-    input[type=file]{display:none}
-    .row{display:flex;gap:8px}
-    .btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer;width:100%;font-size:.84rem;text-align:center}
-    .btn-sec{background:#262834;color:#fff;border:1px solid #424658}
-    .btn-red{background:var(--danger);color:#fff}
-    .btn-ok{background:var(--ok);color:#000}
-    .tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .tpl{background:#222430;border:2px solid transparent;border-radius:8px;padding:9px;text-align:center;font-size:.8rem;font-weight:700;cursor:pointer}
-    .tpl.active{border-color:var(--accent);color:var(--accent)}
-    textarea{width:100%;height:74px;background:#0e0f14;color:#fff;border:1px solid #343746;border-radius:8px;padding:8px;font-size:.86rem;resize:none}
-    .status{font-size:.78rem;color:var(--ok);text-align:center;min-height:18px;margin-top:6px}
-
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:14px}
-    .modal.show{display:flex}
-    .card{width:100%;max-width:350px;background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:18px}
-    .inp{width:100%;background:#0e0f14;border:1px solid #343746;color:#fff;padding:10px;border-radius:8px;margin-top:8px}
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --line: #273044;
+      --txt: #f3f6fc;
+      --muted: #9aa6be;
+      --gold: #f5b942;
+      --red: #e03e3e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--txt); padding: 16px; }
+    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    h1 { margin: 0 0 4px; font-size: 20px; color: var(--gold); }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    input, select, textarea, button {
+      border-radius: 10px; border: 1px solid var(--line);
+      background: #0d1018; color: var(--txt); padding: 10px 12px; font-size: 14px;
+    }
+    input, select { flex: 1; min-width: 120px; }
+    button { cursor: pointer; font-weight: 600; background: var(--gold); color: #111; border: none; }
+    button.sec { background: #1e2536; color: var(--txt); border: 1px solid var(--line); }
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 460px;
+      background: #050609; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: none; }
+    video.show { display: block; }
+    .caption {
+      position: absolute; left: 10px; right: 10px; bottom: 18%;
+      text-align: center; font-weight: 900; font-size: 20px; line-height: 1.25;
+      padding: 8px 12px; border-radius: 10px; pointer-events: none;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .tpl-gold .caption { background: rgba(0,0,0,0.72); color: #ffd54f; border: 1px solid rgba(245,185,66,0.5); }
+    .tpl-red .caption { background: var(--red); color: #fff; }
+    .tpl-clean .caption { background: rgba(15,18,26,0.85); color: #fff; }
+    .watermark {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(0,0,0,0.62); color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(245,185,66,0.45); padding: 4px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+      pointer-events: none;
+    }
+    .watermark.hidden { display: none; }
+    .status { font-size: 13px; color: var(--gold); margin-top: 8px; min-height: 18px; }
+    textarea { width: 100%; min-height: 78px; margin-top: 8px; resize: vertical; }
+    .badge { display: inline-block; font-size: 12px; padding: 4px 9px; border-radius: 999px; background: #1e2536; color: var(--gold); margin-top: 8px; }
+    .loader {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      align-items: center; justify-content: center; z-index: 99;
+    }
+    .loader.show { display: flex; }
+    .spinner {
+      width: 54px; height: 54px; border-radius: 50%;
+      border: 5px solid rgba(255,255,255,0.18); border-top-color: var(--gold);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-<header>
-  <div><h1>⚡ Akshay AI Lab</h1></div>
-  <div style="display:flex;gap:8px;align-items:center;">
-    <span id="badge" class="badge on">Watermark ON</span>
-    <button id="authBtn" class="btn btn-sec" style="width:auto;padding:6px 12px;" onclick="openAuth()">🔐 Manager Login</button>
-  </div>
-</header>
+  <div class="loader" id="loader"><div class="spinner"></div></div>
 
-<div class="grid">
-  <div class="panel">
-    <div id="stage" class="stage">
-      <video id="vid" playsinline controls></video>
-      <img id="img" alt="Cover" />
-      <div id="wm" class="wm">⚡ AKSHAY AI LAB</div>
-      <div id="cap" class="cap t-yellow">UPLOAD PHOTO OR VIDEO</div>
-      <div id="loader" class="loader">
-        <svg class="ring" viewBox="0 0 110 110">
-          <circle class="bg" cx="55" cy="55" r="48"></circle>
-          <circle id="ringFg" class="fg" cx="55" cy="55" r="48"></circle>
-        </svg>
-        <div id="pct" class="pct">1%</div>
-        <div style="font-size:.85rem;color:var(--accent);font-weight:700;">FAST LOADING...</div>
+  <div class="wrap">
+    <div class="card">
+      <h1>Akshay AI Lab Studio</h1>
+      <p class="sub">వీడియో అప్‌లోడ్ చేయగానే Auto Captions + Templates</p>
+
+      <div id="authBox">
+        <div class="row">
+          <input id="mgrEmail" type="email" placeholder="Manager Email" />
+          <input id="mgrPass" type="password" placeholder="Password" />
+        </div>
+        <div class="row">
+          <button id="btnLogin" type="button">Manager Login</button>
+          <button id="btnLogout" class="sec" type="button" style="display:none;">Logout</button>
+        </div>
       </div>
+      <div class="badge" id="roleBadge">User Mode: Watermark ON (AKSHAY AI LAB)</div>
     </div>
-    <div class="row" style="margin-top:10px;">
-      <button class="btn btn-sec" onclick="togglePlay()">⏯ Play/Pause</button>
-      <button class="btn btn-sec" onclick="toggleWide()">🔄 9:16 / 16:9</button>
-    </div>
-    <div id="status" class="status"></div>
-  </div>
 
-  <div class="panel controls">
-    <div>
-      <label class="lbl">1. Photo / Video Upload</label>
+    <div class="card">
       <div class="row">
-        <label for="fVid" class="btn">🎬 Video</label>
-        <label for="fImg" class="btn btn-sec">🖼️ Photo</label>
+        <input id="fVid" type="file" accept="video/*,audio/*" />
+        <select id="tplSel">
+          <option value="tpl-gold">Gold Reel</option>
+          <option value="tpl-red">Red Alert</option>
+          <option value="tpl-clean">Clean Dark</option>
+        </select>
       </div>
-      <input id="fVid" type="file" accept="video/*">
-      <input id="fImg" type="file" accept="image/*">
-    </div>
 
-    <div>
-      <label class="lbl">2. Voice → English Letters</label>
+      <div class="status" id="statusEl">వీడియో సెలెక్ట్ చేయండి...</div>
+
+      <div class="stage tpl-gold" id="stage">
+        <video id="vid" controls playsinline></video>
+        <div class="watermark" id="wm">AKSHAY AI LAB</div>
+        <div class="caption" id="cap">AUTO CAPTIONS READY</div>
+      </div>
+
+      <textarea id="txt" placeholder="Captions ఇక్కడ కనిపిస్తాయి, కావాలంటే మార్చుకోవచ్చు..."></textarea>
+
       <div class="row">
-        <button id="micOn" class="btn" onclick="startMic()">🎙️ Auto Captions</button>
-        <button id="micOff" class="btn btn-red" onclick="stopMic()" style="display:none;">⏹ Stop</button>
-        <button class="btn btn-sec" onclick="setText('AKSHAY AI LAB SUPER FAST')">✨ Demo</button>
+        <button id="btnSrt" class="sec" type="button">Download .SRT</button>
+        <button id="btnFrame" class="sec" type="button">Save Frame .PNG</button>
       </div>
     </div>
-
-    <div>
-      <label class="lbl">3. Templates (Instant)</label>
-      <div class="tpls">
-        <div class="tpl active" onclick="setTpl('t-yellow',this)">🔥 Bold Yellow</div>
-        <div class="tpl" onclick="setTpl('t-white',this)">⚡ Viral White</div>
-        <div class="tpl" onclick="setTpl('t-redgold',this)">👑 Red & Gold</div>
-        <div class="tpl" onclick="setTpl('t-comic',this)">💥 Comic Pop</div>
-      </div>
-    </div>
-
-    <div>
-      <label class="lbl">4. Caption Text (Live Change)</label>
-      <textarea id="txt" oninput="setText(this.value)" placeholder="Type here..."></textarea>
-    </div>
-
-    <div class="row">
-      <div style="flex:1;"><label class="lbl">Size</label><input type="range" min="20" max="54" value="30" oninput="cap.style.fontSize=this.value+'px'"></div>
-      <div style="flex:1;"><label class="lbl">Bottom %</label><input type="range" min="8" max="75" value="18" oninput="cap.style.bottom=this.value+'%'"></div>
-    </div>
-
-    <button class="btn btn-ok" onclick="fastDownload()">⬇️ Fast Download (Photo/Card or Captions)</button>
   </div>
-</div>
 
-<div id="modal" class="modal">
-  <div class="card">
-    <h3 style="color:var(--accent);text-align:center;">Manager Login</h3>
-    <input id="em" class="inp" type="email" placeholder="thungapindiashok@gmail.com">
-    <input id="pw" class="inp" type="password" placeholder="Password">
-    <div id="err" style="color:#ff7b86;font-size:.78rem;text-align:center;margin-top:6px;"></div>
-    <div class="row" style="margin-top:10px;">
-      <button class="btn" onclick="doLogin()">Login</button>
-      <button class="btn btn-sec" onclick="modal.classList.remove('show')">Close</button>
-    </div>
-  </div>
-</div>
+  <script>
+    const WORKER_URL = "https://akshayautocap.thungapindiashok.workers.dev";
+    const MGR_EMAIL = "thungapindiashok@gmail.com";
+    const MGR_PASS  = "Akshay@2026";
 
-<script>
-const M_EMAIL="thungapindiashok@gmail.com", M_PASS="Akshay@2026";
-let isMgr = localStorage.getItem("ak_mgr")==="1";
-const vid=document.getElementById("vid"), img=document.getElementById("img"), cap=document.getElementById("cap"), wm=document.getElementById("wm");
-const loader=document.getElementById("loader"), ringFg=document.getElementById("ringFg"), pct=document.getElementById("pct"), statusEl=document.getElementById("status");
-const CIRC=301.59;
+    const loader = document.getElementById("loader");
+    const fVid = document.getElementById("fVid");
+    const vid = document.getElementById("vid");
+    const cap = document.getElementById("cap");
+    const txt = document.getElementById("txt");
+    const stage = document.getElementById("stage");
+    const tplSel = document.getElementById("tplSel");
+    const statusEl = document.getElementById("statusEl");
+    const wm = document.getElementById("wm");
+    const roleBadge = document.getElementById("roleBadge");
+    const mgrEmail = document.getElementById("mgrEmail");
+    const mgrPass = document.getElementById("mgrPass");
+    const btnLogin = document.getElementById("btnLogin");
+    const btnLogout = document.getElementById("btnLogout");
 
-function syncAuth(){
-  wm.classList.toggle("hide", isMgr);
-  badge.textContent = isMgr ? "✓ No Watermark" : "Watermark ON";
-  badge.className = "badge " + (isMgr ? "off" : "on");
-  authBtn.textContent = isMgr ? "🚪 Logout" : "🔐 Manager Login";
-  authBtn.onclick = isMgr ? ()=>{isMgr=false;localStorage.removeItem("ak_mgr");syncAuth();} : openAuth;
-}
-function openAuth(){err.textContent="";modal.classList.add("show");}
-function doLogin(){
-  if(em.value.trim().toLowerCase()===M_EMAIL && pw.value===M_PASS){
-    isMgr=true;localStorage.setItem("ak_mgr","1");syncAuth();modal.classList.remove("show");
-  } else err.textContent="Invalid Email / Password";
-}
-syncAuth();
+    let cues = [];
+    let isManager = false;
 
-async function fastCircle(){
-  loader.classList.add("show");
-  for(let i=1;i<=100;i+=20){
-    ringFg.style.strokeDashoffset = CIRC - (i/100)*CIRC;
-    pct.textContent = i+"%";
-    await new Promise(r=>setTimeout(r,35));
-  }
-  ringFg.style.strokeDashoffset = 0; pct.textContent="100%";
-  await new Promise(r=>setTimeout(r,120));
-  loader.classList.remove("show");
-}
+    function syncWatermark() {
+      wm.classList.toggle("hidden", isManager);
+      roleBadge.textContent = isManager
+        ? "Manager Mode: Watermark OFF"
+        : "User Mode: Watermark ON (AKSHAY AI LAB)";
+    }
 
-fImg.onchange = async e => {
-  const f=e.target.files[0]; if(!f) return;
-  vid.classList.remove("show"); vid.pause();
-  img.src = URL.createObjectURL(f); img.classList.add("show");
-  await fastCircle();
-  setText("PHOTO READY — EDIT CAPTION");
-  statusEl.textContent="Photo loaded fast!";
-};
+    btnLogin.addEventListener("click", () => {
+      const e = mgrEmail.value.trim().toLowerCase();
+      const p = mgrPass.value;
+      if (e === MGR_EMAIL && p === MGR_PASS) {
+        isManager = true;
+        btnLogout.style.display = "inline-block";
+        syncWatermark();
+        statusEl.textContent = "Manager login success — Watermark removed.";
+      } else {
+        statusEl.textContent = "Invalid manager credentials.";
+      }
+    });
 
-fVid.onchange = async e => {
-  const f=e.target.files[0]; if(!f) return;
-  img.classList.remove("show");
-  vid.src = URL.createObjectURL(f); vid.classList.add("show");
-  vid.load();
-  await fastCircle();
-  setText("VIDEO READY — PLAY & ADD CAPTIONS");
-  statusEl.textContent="Video loaded fast!";
-};
+    btnLogout.addEventListener("click", () => {
+      isManager = false;
+      mgrPass.value = "";
+      btnLogout.style.display = "none";
+      syncWatermark();
+    });
 
-function togglePlay(){ if(vid.classList.contains("show")) vid.paused ? vid.play() : vid.pause(); }
-function toggleWide(){ stage.classList.toggle("wide"); }
-function setTpl(cls,el){ cap.className="cap "+cls; document.querySelectorAll(".tpl").forEach(x=>x.classList.remove("active")); el.classList.add("active"); }
-function setText(v){ cap.textContent=(v||"").toUpperCase(); txt.value=v; }
+    tplSel.addEventListener("change", () => {
+      stage.className = `stage ${tplSel.value}`;
+    });
 
-// Speech -> English letters
-const te={'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ee','ఉ':'u','ఊ':'oo','ఎ':'e','ఏ':'ae','ఐ':'ai','ఒ':'o','ఓ':'oo','క':'ka','ఖ':'kha','గ':'ga','చ':'cha','జ':'ja','ట':'ta','డ':'da','త':'tha','ద':'da','న':'na','ప':'pa','బ':'ba','మ':'ma','య':'ya','ర':'ra','ల':'la','వ':'va','శ':'sha','స':'sa','హ':'ha','ా':'a','ి':'i','ీ':'ee','ు':'u','ూ':'oo','ె':'e','ే':'e','ొ':'o','ో':'o','ం':'m','్':''};
-const toEn = s => [...s].map(c=>te[c]??c).join("").toUpperCase();
+    const teMap = {
+      'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ee','ఉ':'u','ఊ':'oo','ఎ':'e','ఏ':'ae','ఐ':'ai','ఒ':'o','ఓ':'oo','ఔ':'au',
+      'క':'ka','ఖ':'kha','గ':'ga','ఘ':'gha','చ':'cha','ఛ':'chha','జ':'ja','ఝ':'jha','ట':'ta','ఠ':'tha','డ':'da','ఢ':'dha','ణ':'na',
+      'త':'tha','థ':'thha','ద':'da','ధ':'dha','న':'na','ప':'pa','ఫ':'pha','బ':'ba','భ':'bha','మ':'ma',
+      'య':'ya','ర':'ra','ల':'la','వ':'va','శ':'sha','ష':'sha','స':'sa','హ':'ha','ళ':'la','క్ష':'ksha','ఱ':'ra',
+      'ా':'a','ి':'i','ీ':'ee','ు':'u','ూ':'oo','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au','ం':'m','ః':'h','్':''
+    };
+    const toTanglish = (s) => [...s].map(c => teMap[c] ?? c).join("").toUpperCase();
 
-let rec=null, activeMic=false;
-function startMic(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert("Use Chrome browser");return;}
-  rec=new SR(); rec.lang="te-IN"; rec.continuous=true; rec.interimResults=true;
-  rec.onstart=()=>{activeMic=true;micOn.style.display="none";micOff.style.display="inline-block";statusEl.textContent="Listening...";};
-  rec.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;setText(toEn(t));};
-  rec.onend=()=>{if(activeMic)rec.start();};
-  rec.start();
-}
-function stopMic(){activeMic=false;if(rec)rec.stop();micOn.style.display="inline-block";micOff.style.display="none";statusEl.textContent="Stopped.";}
+    async function autoTranscribeVideo(file) {
+      statusEl.textContent = "Auto captions generate avutunnayi...";
+      cues = [];
+      loader.classList.add("show");
 
-// Fast export: downloads PNG snapshot (with caption + watermark rule) AND SRT captions file
-async function fastDownload(){
-  await fastCircle();
-  const c=document.createElement("canvas"); c.width=720; c.height=1280; const x=c.getContext("2d");
-  x.fillStyle="#000"; x.fillRect(0,0,720,1280);
-  if(img.classList.contains("show") && img.complete) x.drawImage(img,0,0,720,1280);
-  else if(vid.classList.contains("show") && vid.readyState>=2) x.drawImage(vid,0,0,720,1280);
-  x.fillStyle="#ffea00"; x.font="900 42px Montserrat,sans-serif"; x.textAlign="center";
-  x.fillText(cap.textContent||"",360,1040);
-  if(!isMgr){x.fillStyle="#ffcc00";x.font="800 28px Poppins,sans-serif";x.fillText("⚡ AKSHAY AI LAB",575,65);}
-  c.toBlob(b=>{
-    const a=document.createElement("a"); a.href=URL.createObjectURL(b);
-    a.download=isMgr?"akshay-clean.png":"akshay-watermarked.png"; a.click();
-  });
-  const srt=`1\n00:00:00,000 --> 00:00:10,000\n${cap.textContent}\n`;
-  const sb=new Blob([srt],{type:"text/plain"});
-  const sa=document.createElement("a"); sa.href=URL.createObjectURL(sb); sa.download="captions.srt"; sa.click();
-  statusEl.textContent="Downloaded frame + captions.srt fast!";
-}
-</script>
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+
+        const res = await fetch(WORKER_URL, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        if (Array.isArray(data.segments) && data.segments.length) {
+          cues = data.segments.map(seg => ({
+            start: Number(seg.start) || 0,
+            end: Number(seg.end) || 9999,
+            text: toTanglish(String(seg.text || "").trim())
+          })).filter(c => c.text);
+        } else if (data.text) {
+          cues = [{ start: 0, end: 9999, text: toTanglish(String(data.text).trim()) }];
+        }
+
+        if (cues.length) {
+          cap.textContent = cues[0].text;
+          txt.value = cues.map(c => c.text).join(" / ");
+          statusEl.textContent = `Auto captions ready (${cues.length} lines).`;
+        } else {
+          statusEl.textContent = "Speech detect కాలేదు; కింద టైప్ చేయండి.";
+        }
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      } finally {
+        loader.classList.remove("show");
+      }
+    }
+
+    vid.addEventListener("timeupdate", () => {
+      if (!cues.length) return;
+      const t = vid.currentTime;
+      const active = cues.find(c => t >= c.start && t <= c.end);
+      if (active) cap.textContent = active.text;
+    });
+
+    txt.addEventListener("input", () => {
+      cues = [];
+      cap.textContent = txt.value.trim().toUpperCase() || "AUTO CAPTIONS READY";
+    });
+
+    fVid.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      vid.src = URL.createObjectURL(f);
+      vid.classList.add("show");
+      await autoTranscribeVideo(f);
+    });
+
+    function fmtSrt(sec) {
+      const ms = Math.floor((sec % 1) * 1000);
+      const s = Math.floor(sec) % 60;
+      const m = Math.floor(sec / 60) % 60;
+      const h = Math.floor(sec / 3600);
+      const p = (n, l = 2) => String(n).padStart(l, "0");
+      return `${p(h)}:${p(m)}:${p(s)},${p(ms, 3)}`;
+    }
+
+    document.getElementById("btnSrt").addEventListener("click", () => {
+      const list = cues.length ? cues : [{ start: 0, end: 5, text: cap.textContent }];
+      const srt = list.map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(c.end)}\n${c.text}\n`).join("\n");
+      const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "captions.srt";
+      a.click();
+    });
+
+    document.getElementById("btnFrame").addEventListener("click", () => {
+      if (!vid.videoWidth) {
+        statusEl.textContent = "ముందు వీడియో లోడ్ అవ్వనివ్వండి.";
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = vid.videoWidth;
+      canvas.height = vid.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.fillRect(24, canvas.height * 0.74, canvas.width - 48, 110);
+      ctx.fillStyle = "#ffd54f";
+      ctx.font = `bold ${Math.round(canvas.width * 0.05)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(cap.textContent, canvas.width / 2, canvas.height * 0.74 + 70);
+
+      if (!isManager) {
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = `bold ${Math.round(canvas.width * 0.032)}px sans-serif`;
+        ctx.textAlign = "right";
+        ctx.fillText("AKSHAY AI LAB", canvas.width - 28, 56);
+      }
+
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "caption-frame.png";
+      a.click();
+    });
+
+    syncWatermark();
+  </script>
 </body>
 </html>
-
