@@ -19,7 +19,6 @@
       --txt: #f2fbf5;
       --muted: #8aa896;
       --green: #2ee57b;
-      --green-deep: #0f9d4c;
       --white: #ffffff;
     }
     * { box-sizing: border-box; }
@@ -34,14 +33,8 @@
         var(--bg);
       padding: 16px;
     }
-    .app {
-      max-width: 560px;
-      margin: 0 auto;
-      display: grid;
-      gap: 14px;
-    }
+    .app { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
 
-    /* Header */
     .top {
       background: linear-gradient(135deg, rgba(16, 30, 23, 0.96), rgba(7, 12, 9, 0.98));
       border: 1px solid var(--line);
@@ -53,299 +46,125 @@
       gap: 12px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
-    .brand h1 {
-      margin: 0;
-      font-family: "Syne", sans-serif;
-      font-size: 22px;
-      letter-spacing: 0.8px;
-      color: var(--white);
-    }
+    .brand h1 { margin: 0; font-family: "Syne", sans-serif; font-size: 22px; letter-spacing: 0.8px; color: var(--white); }
     .brand h1 span { color: var(--green); }
-    .brand p {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
     .pill {
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 800;
-      color: #031208;
-      background: var(--green);
-      box-shadow: 0 0 22px rgba(46, 229, 123, 0.45);
-      white-space: nowrap;
+      padding: 7px 13px; border-radius: 999px;
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800;
+      color: #031208; background: var(--green);
+      box-shadow: 0 0 22px rgba(46, 229, 123, 0.45); white-space: nowrap;
     }
 
-    /* Main Panel */
     .card {
       background: linear-gradient(180deg, var(--card), #060b08);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 14px;
+      border: 1px solid var(--line); border-radius: 22px; padding: 14px;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
     }
 
-    .key-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .key-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
     input[type="password"], textarea {
-      width: 100%;
-      border-radius: 13px;
-      border: 1px solid var(--line);
-      background: #050a07;
-      color: var(--txt);
-      padding: 11px 13px;
-      font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif;
-      font-size: 13px;
-      outline: none;
+      width: 100%; border-radius: 13px; border: 1px solid var(--line);
+      background: #050a07; color: var(--txt); padding: 11px 13px;
+      font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif; font-size: 13px; outline: none;
     }
-    input:focus, textarea:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 2px rgba(46, 229, 123, 0.16);
-    }
+    input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(46, 229, 123, 0.16); }
 
     button, label.btn {
-      border-radius: 13px;
-      border: none;
-      padding: 11px 14px;
-      font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, box-shadow 0.2s ease;
+      border-radius: 13px; border: none; padding: 11px 14px;
+      font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif; font-weight: 700; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease;
     }
     button:active, label.btn:active { transform: scale(0.98); }
     button.primary, label.btn.primary {
-      background: linear-gradient(135deg, var(--green), #18c462);
-      color: #031208;
+      background: linear-gradient(135deg, var(--green), #18c462); color: #031208;
       box-shadow: 0 0 24px rgba(46, 229, 123, 0.28);
     }
-    button.ghost, label.btn.ghost {
-      background: var(--card-2);
-      color: var(--txt);
-      border: 1px solid var(--line);
-    }
+    button.ghost, label.btn.ghost { background: var(--card-2); color: var(--txt); border: 1px solid var(--line); }
 
     .sr-file { position: fixed; left: -9999px; opacity: 0; }
 
-    /* Upload Dropzone */
     .upload-box {
-      width: 100%;
-      aspect-ratio: 9 / 14;
-      max-height: 410px;
-      border-radius: 18px;
+      width: 100%; aspect-ratio: 9 / 14; max-height: 410px; border-radius: 18px;
       border: 1.5px dashed rgba(46, 229, 123, 0.5);
-      background:
-        radial-gradient(circle at 50% 25%, rgba(46, 229, 123, 0.12), transparent 60%),
-        linear-gradient(180deg, #0c1812, #060b08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 20px;
-      text-align: center;
+      background: radial-gradient(circle at 50% 25%, rgba(46, 229, 123, 0.12), transparent 60%), linear-gradient(180deg, #0c1812, #060b08);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center;
     }
     body.has-video .upload-box { display: none !important; }
     .plus {
       width: 60px; height: 60px; border-radius: 18px;
-      background: rgba(46, 229, 123, 0.14);
-      border: 1px solid rgba(46, 229, 123, 0.5);
-      color: var(--green);
-      font-size: 32px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
+      background: rgba(46, 229, 123, 0.14); border: 1px solid rgba(46, 229, 123, 0.5);
+      color: var(--green); font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center;
     }
     .upload-box h2 { margin: 0; font-size: 18px; color: var(--white); }
     .upload-box p { margin: 0; font-size: 12px; color: var(--muted); max-width: 280px; line-height: 1.5; }
 
-    /* Video Stage */
     .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 470px;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #030604;
-      border: 1px solid rgba(46, 229, 123, 0.4);
-      display: none;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 470px;
+      border-radius: 18px; overflow: hidden; background: #030604;
+      border: 1px solid rgba(46, 229, 123, 0.4); display: none; align-items: center; justify-content: center;
     }
     body.has-video .stage { display: flex !important; }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    /* Center Play Button over Video Preview */
+    .center-play {
+      position: absolute; z-index: 4; width: 68px; height: 68px; border-radius: 50%;
+      background: rgba(4, 14, 9, 0.78); border: 2px solid var(--green);
+      color: var(--white); font-size: 24px; box-shadow: 0 0 28px rgba(46, 229, 123, 0.45);
+    }
+    .center-play.hidden { display: none; }
+
     .gen-chip {
       position: absolute; top: 12px; left: 12px; z-index: 5;
       padding: 5px 11px; border-radius: 999px;
-      background: rgba(4, 14, 9, 0.88);
-      border: 1px solid rgba(46, 229, 123, 0.55);
-      color: var(--green);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 800;
-      display: none;
+      background: rgba(4, 14, 9, 0.9); border: 1px solid rgba(46, 229, 123, 0.6);
+      color: var(--green); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; display: none;
     }
     .gen-chip.show { display: inline-block; }
 
     .caption {
-      position: absolute;
-      left: 14px; right: 14px; bottom: 13%;
-      margin: 0 auto; max-width: 94%;
-      text-align: center;
-      padding: 9px 14px;
-      border-radius: 14px;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      position: absolute; left: 14px; right: 14px; bottom: 13%; margin: 0 auto; max-width: 94%;
+      text-align: center; padding: 9px 14px; border-radius: 14px; pointer-events: none;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .caption.show { opacity: 1; transform: translateY(0); }
-    .hi {
-      color: var(--green);
-      font-weight: 900;
-      text-shadow: 0 0 14px rgba(46, 229, 123, 0.65);
-    }
+    .hi { color: var(--green); font-weight: 900; text-shadow: 0 0 14px rgba(46, 229, 123, 0.65); }
 
-    /* Controls Bar */
-    .controls {
-      display: none;
-      grid-template-columns: 1.2fr 1fr 1fr auto;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .controls { display: none; grid-template-columns: 1.3fr 1fr auto; gap: 8px; margin-top: 10px; }
     body.has-video .controls { display: grid !important; }
 
-    /* Running Caption Ticker */
     .ticker {
-      margin-top: 10px;
-      height: 42px;
-      border-radius: 13px;
-      border: 1px solid var(--line);
-      background: #040806;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
+      margin-top: 10px; height: 42px; border-radius: 13px; border: 1px solid var(--line);
+      background: #040806; overflow: hidden; display: flex; align-items: center;
     }
     .ticker-track {
-      display: inline-flex;
-      align-items: center;
-      gap: 32px;
-      white-space: nowrap;
-      padding-left: 100%;
-      font-family: "JetBrains Mono", "Noto Sans Telugu", monospace;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--white);
+      display: inline-flex; align-items: center; gap: 32px; white-space: nowrap; padding-left: 100%;
+      font-family: "JetBrains Mono", "Noto Sans Telugu", monospace; font-size: 12px; font-weight: 700; color: var(--white);
       animation: run 16s linear infinite;
     }
-    @keyframes run {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
+    @keyframes run { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-    /* 5 Caption Style Templates */
-    .tpl-poster .caption {
-      font-family: "Bebas Neue", "Noto Sans Telugu", sans-serif;
-      font-size: 26px; letter-spacing: 1px;
-      background: rgba(3, 12, 8, 0.88);
-      color: var(--white);
-      border: 1px solid rgba(46, 229, 123, 0.7);
-    }
-    .tpl-clean .caption {
-      font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif;
-      font-size: 15px; font-weight: 800;
-      background: rgba(0, 0, 0, 0.78);
-      color: var(--white);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
+    .tpl-poster .caption { font-family: "Bebas Neue", "Noto Sans Telugu", sans-serif; font-size: 26px; letter-spacing: 1px; background: rgba(3, 12, 8, 0.88); color: var(--white); border: 1px solid rgba(46, 229, 123, 0.7); }
+    .tpl-clean .caption { font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif; font-size: 15px; font-weight: 800; background: rgba(0, 0, 0, 0.78); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.25); }
     .tpl-clean .hi { color: var(--white); text-shadow: none; }
-    .tpl-neon .caption {
-      font-family: "Syne", "Noto Sans Telugu", sans-serif;
-      font-size: 15px; font-weight: 800;
-      background: rgba(3, 22, 13, 0.92);
-      color: #dcffeb;
-      border: 1px solid var(--green);
-      box-shadow: 0 0 24px rgba(46, 229, 123, 0.48);
-    }
-    .tpl-mono .caption {
-      font-family: "JetBrains Mono", "Noto Sans Telugu", monospace;
-      font-size: 13px; font-weight: 800;
-      background: #070c09;
-      color: var(--white);
-      border-radius: 999px;
-      border: 1px solid rgba(46, 229, 123, 0.5);
-    }
-    .tpl-editorial .caption {
-      font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif;
-      font-size: 15px; font-weight: 800;
-      background: rgba(0, 0, 0, 0.84);
-      color: var(--white);
-      border-left: 4px solid var(--green);
-      border-radius: 6px 14px 14px 6px;
-      text-align: left;
-    }
+    .tpl-neon .caption { font-family: "Syne", "Noto Sans Telugu", sans-serif; font-size: 15px; font-weight: 800; background: rgba(3, 22, 13, 0.92); color: #dcffeb; border: 1px solid var(--green); box-shadow: 0 0 24px rgba(46, 229, 123, 0.48); }
+    .tpl-mono .caption { font-family: "JetBrains Mono", "Noto Sans Telugu", monospace; font-size: 13px; font-weight: 800; background: #070c09; color: var(--white); border-radius: 999px; border: 1px solid rgba(46, 229, 123, 0.5); }
+    .tpl-editorial .caption { font-family: "Space Grotesk", "Noto Sans Telugu", sans-serif; font-size: 15px; font-weight: 800; background: rgba(0, 0, 0, 0.84); color: var(--white); border-left: 4px solid var(--green); border-radius: 6px 14px 14px 6px; text-align: left; }
 
-    .label {
-      margin: 12px 0 8px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--green);
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-    .tpl-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .tpl-btn {
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: #060c09;
-      border: 1px solid var(--line);
-      color: var(--txt);
-      display: grid;
-      gap: 3px;
-    }
-    .tpl-btn.active {
-      border-color: var(--green);
-      background: rgba(46, 229, 123, 0.14);
-      box-shadow: 0 0 0 1px rgba(46, 229, 123, 0.4);
-    }
+    .label { margin: 12px 0 8px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; color: var(--green); letter-spacing: 0.6px; text-transform: uppercase; }
+    .tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tpl-btn { text-align: left; padding: 10px 12px; border-radius: 14px; background: #060c09; border: 1px solid var(--line); color: var(--txt); display: grid; gap: 3px; }
+    .tpl-btn.active { border-color: var(--green); background: rgba(46, 229, 123, 0.14); box-shadow: 0 0 0 1px rgba(46, 229, 123, 0.4); }
     .tpl-btn strong { font-size: 12px; color: var(--white); }
     .tpl-btn small { font-size: 11px; color: var(--muted); }
     .tpl-btn small span { color: var(--green); font-weight: 800; }
 
-    .status {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 18px;
-      word-break: break-word;
-    }
+    .status { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 18px; word-break: break-word; }
     textarea { min-height: 84px; margin-top: 8px; resize: vertical; font-size: 12px; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -353,7 +172,7 @@
     <header class="top">
       <div class="brand">
         <h1>AUTO<span>CAP</span> STUDIO</h1>
-        <p>Upload → Play → Tap READY for Auto Captions</p>
+        <p>Upload → Preview → Tap GENERATE for Auto Captions</p>
       </div>
       <div class="pill" id="pill">IDLE</div>
     </header>
@@ -369,26 +188,26 @@
       <div class="upload-box" id="uploadBox">
         <div class="plus">+</div>
         <h2>వీడియో అప్‌లోడ్ చేయండి</h2>
-        <p>వీడియో ఎంచుకోగానే స్క్రీన్‌పై ప్లే అవుతుంది. తర్వాత <strong>READY</strong> నొక్కితే ఆటోమేటిక్ క్యాప్షన్స్ వస్తాయి.</p>
+        <p>వీడియో ఎంచుకోగానే స్క్రీన్‌పై కనిపిస్తుంది. తర్వాత <strong>GENERATE</strong> నొక్కితే ఆటోమేటిక్ క్యాప్షన్స్ వస్తాయి.</p>
         <label class="btn primary" for="fVid" style="padding:12px 24px;font-size:14px;">Upload Video</label>
       </div>
 
       <div class="stage tpl-poster" id="stage">
         <div class="gen-chip" id="genChip">GENERATING...</div>
-        <video id="vid" controls playsinline preload="auto"></video>
+        <video id="vid" controls playsinline preload="metadata"></video>
+        <button class="center-play" id="centerPlay" type="button" aria-label="Play video">▶</button>
         <div class="caption" id="cap"></div>
       </div>
 
       <div class="controls" id="controls">
-        <button id="btnReady" class="primary" type="button">READY</button>
+        <button id="btnGenerate" class="primary" type="button">GENERATE</button>
         <label class="btn ghost" for="fVid">Change</label>
-        <button id="btnPlayToggle" class="ghost" type="button">Play/Pause</button>
         <button id="btnClear" class="ghost" type="button">Clear</button>
       </div>
 
       <div class="ticker">
         <div class="ticker-track" id="tickerTrack">
-          <span>UPLOAD VIDEO • TAP <span class="hi">READY</span> FOR AUTO CAPTIONS</span>
+          <span>UPLOAD VIDEO • TAP <span class="hi">GENERATE</span> FOR AUTO CAPTIONS</span>
           <span>BLACK &amp; <span class="hi">GREEN</span> VIEWER STUDIO</span>
         </div>
       </div>
@@ -419,7 +238,7 @@
         </button>
       </div>
 
-      <textarea id="txt" placeholder="READY నొక్కిన తర్వాత క్యాప్షన్స్ ఇక్కడ కనిపిస్తాయి..."></textarea>
+      <textarea id="txt" placeholder="GENERATE నొక్కిన తర్వాత క్యాప్షన్స్ ఇక్కడ కనిపిస్తాయి..."></textarea>
 
       <div class="actions">
         <button id="btnSrt" class="ghost" type="button">Download .SRT</button>
@@ -435,8 +254,8 @@
     const uploadBox = document.getElementById("uploadBox");
     const stage = document.getElementById("stage");
     const genChip = document.getElementById("genChip");
-    const btnReady = document.getElementById("btnReady");
-    const btnPlayToggle = document.getElementById("btnPlayToggle");
+    const centerPlay = document.getElementById("centerPlay");
+    const btnGenerate = document.getElementById("btnGenerate");
     const btnClear = document.getElementById("btnClear");
     const vid = document.getElementById("vid");
     const cap = document.getElementById("cap");
@@ -491,7 +310,7 @@
     function updateTicker(lines) {
       const clean = lines.map(l => l.trim()).filter(Boolean);
       if (!clean.length) {
-        tickerTrack.innerHTML = `<span>UPLOAD VIDEO • TAP <span class="hi">READY</span> FOR AUTO CAPTIONS</span>`;
+        tickerTrack.innerHTML = `<span>UPLOAD VIDEO • TAP <span class="hi">GENERATE</span> FOR AUTO CAPTIONS</span>`;
         return;
       }
       const chunks = clean.map(l => `<span>${highlightHtml(l)}</span>`);
@@ -545,10 +364,10 @@
       const base = toTanglish(fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ")) || "REEL";
       const lines = [
         `${base} LIVE CUT`,
+        "AUTO CAPTIONS READY",
         "GREEN SIGNAL CAPTIONS",
         "WATCH TILL THE END",
-        "INSTANT STUDIO STYLE",
-        "AUTO CAP READY"
+        "INSTANT STUDIO STYLE"
       ];
       const step = dur / lines.length;
       return lines.map((t, i) => ({
@@ -582,10 +401,34 @@
       return data.text ? [{ start: 0, end: 8, text: toTanglish(String(data.text)) }] : [];
     }
 
-    async function generateOnReady() {
+    async function generateCaptions() {
       if (!currentFile) return;
       genChip.classList.add("show");
       pill.textContent = "GENERATING";
       statusEl.textContent = "Auto captions generate అవుతున్నాయి...";
 
-      const key = (
+      const key = (apiKeyInput.value.trim() || localStorage.getItem("groq_api_key") || "");
+      try {
+        if (key) {
+          cues = await transcribeWithGroq(currentFile, key);
+          statusEl.textContent = `AI Captions ready (${cues.length} lines).`;
+        } else {
+          cues = buildSmartCues(currentFile.name, vid.duration);
+          statusEl.textContent = `Auto captions ready — ${currentFile.name}`;
+        }
+      } catch (err) {
+        cues = buildSmartCues(currentFile.name, vid.duration);
+        statusEl.textContent = `Fallback captions ready: ${err.message}`;
+      } finally {
+        genChip.classList.remove("show");
+        pill.textContent = "READY";
+      }
+
+      const lines = cues.map(c => c.text);
+      txt.value = lines.join("\n");
+      updateTicker(lines);
+      startCycle(lines);
+    }
+
+    centerPlay.addEventListener("click", () => {
+     
