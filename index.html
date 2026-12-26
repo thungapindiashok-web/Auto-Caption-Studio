@@ -12,6 +12,7 @@
       --txt: #f3f6fc;
       --muted: #9aa6be;
       --gold: #f5b942;
+      --green: #2ee57b;
       --red: #e03e3e;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -38,16 +39,70 @@
     video.show { display: block; }
     .caption {
       position: absolute; left: 14px; right: 14px; bottom: 12%;
-      margin: 0 auto; max-width: 92%;
-      text-align: center; font-weight: 800; font-size: 15px; line-height: 1.3;
-      padding: 6px 12px; border-radius: 999px; pointer-events: none;
+      margin: 0 auto; max-width: 94%;
+      text-align: center; font-weight: 800; font-size: 15px; line-height: 1.35;
+      padding: 7px 13px; border-radius: 14px; pointer-events: none;
       letter-spacing: 0.3px; opacity: 0; transition: opacity 0.18s ease;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .caption.show { opacity: 1; }
-    .tpl-gold .caption { background: rgba(0,0,0,0.78); color: #ffd54f; border: 1px solid rgba(245,185,66,0.55); }
-    .tpl-red .caption { background: rgba(224,62,62,0.92); color: #fff; }
-    .tpl-clean .caption { background: rgba(12,15,22,0.86); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+    .cap-hi {
+      color: var(--green);
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(46, 229, 123, 0.45);
+    }
+
+    /* Template Styles */
+    .tpl-white .caption {
+      background: rgba(10, 12, 18, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .tpl-white .cap-hi { color: #ffffff; text-shadow: none; }
+
+    .tpl-green .caption {
+      background: rgba(8, 18, 13, 0.86);
+      color: #ffffff;
+      border: 1px solid rgba(46, 229, 123, 0.55);
+    }
+
+    .tpl-gold .caption {
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff5cc;
+      border: 1px solid rgba(245, 185, 66, 0.6);
+    }
+    .tpl-gold .cap-hi { color: var(--gold); text-shadow: none; }
+
+    .tpl-red .caption {
+      background: rgba(200, 38, 38, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .tpl-red .cap-hi { color: #a7ffcb; text-shadow: none; }
+
+    .tpl-neon .caption {
+      background: rgba(6, 12, 20, 0.9);
+      color: #e8fff2;
+      border: 1px solid var(--green);
+      box-shadow: 0 0 16px rgba(46, 229, 123, 0.25);
+    }
+
+    /* Bottom Template Switcher */
+    .tpl-title { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 12px; }
+    .tpl-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin-top: 8px;
+    }
+    .tpl-btn {
+      text-align: left; padding: 10px; border-radius: 12px;
+      background: #0d1018; border: 1px solid var(--line); color: var(--txt);
+      display: grid; gap: 4px;
+    }
+    .tpl-btn.active { border-color: var(--green); box-shadow: 0 0 0 1px rgba(46,229,123,0.35); }
+    .tpl-name { font-size: 12px; font-weight: 800; }
+    .tpl-sample { font-size: 11px; color: #cbd5e1; }
+    .tpl-sample .g { color: var(--green); font-weight: 800; }
+
     .watermark {
       position: absolute; top: 12px; right: 12px;
       background: rgba(0,0,0,0.62); color: rgba(255,255,255,0.92);
@@ -66,7 +121,7 @@
   <div class="wrap">
     <div class="card">
       <h1>Akshay AI Lab Studio</h1>
-      <p class="sub">చిన్న Live Captions • Auto Clear • Tanglish</p>
+      <p class="sub">చిన్న Live Captions • Green Key Highlights • Template Switcher</p>
 
       <div class="row">
         <input id="mgrEmail" type="email" placeholder="Manager Email" />
@@ -86,15 +141,17 @@
       </div>
       <p class="note">
         * ప్రతి వాక్యం/మాట తర్వాత క్యాప్షన్ దానంతట అదే క్లియర్ అవుతుంది.<br>
-        * పూర్తి టెక్స్ట్ కింద బాక్స్‌లో సేవ్ అవుతుంది; .SRT డౌన్‌లోడ్ చేసుకోవచ్చు.
+        * మాట్లాడాక కూడా కింద టెంప్లేట్ బటన్స్ నొక్కి స్టైల్ మార్చుకోవచ్చు.
       </p>
 
       <div class="row">
         <input id="fVid" type="file" accept="video/*,audio/*" />
         <select id="tplSel">
+          <option value="tpl-green">Green Highlight (Default)</option>
+          <option value="tpl-white">White Clean</option>
           <option value="tpl-gold">Gold Reel</option>
           <option value="tpl-red">Red Alert</option>
-          <option value="tpl-clean">Clean Dark</option>
+          <option value="tpl-neon">Neon Glow</option>
         </select>
       </div>
 
@@ -106,13 +163,37 @@
 
       <div class="status" id="statusEl">వీడియో సెలెక్ట్ చేయండి లేదా Start Mic నొక్కండి...</div>
 
-      <div class="stage tpl-gold" id="stage">
+      <div class="stage tpl-green" id="stage">
         <video id="vid" controls playsinline></video>
         <div class="watermark" id="wm">AKSHAY AI LAB</div>
         <div class="caption" id="cap"></div>
       </div>
 
-      <textarea id="txt" placeholder="పూర్తి క్యాప్షన్స్ హిస్టరీ ఇక్కడ కనిపిస్తుంది..."></textarea>
+      <div class="tpl-title">Caption Style Templates (మాట్లాడాక కూడా మార్చుకోవచ్చు)</div>
+      <div class="tpl-grid" id="tplGrid">
+        <button class="tpl-btn active" type="button" data-tpl="tpl-green">
+          <span class="tpl-name">1. Green Highlight</span>
+          <span class="tpl-sample">Normal <span class="g">WHITE</span> + Green</span>
+        </button>
+        <button class="tpl-btn" type="button" data-tpl="tpl-white">
+          <span class="tpl-name">2. White Clean</span>
+          <span class="tpl-sample">Pure White Captions</span>
+        </button>
+        <button class="tpl-btn" type="button" data-tpl="tpl-gold">
+          <span class="tpl-name">3. Gold Reel</span>
+          <span class="tpl-sample">Dark + <span style="color:#f5b942;font-weight:800;">Gold</span> Accent</span>
+        </button>
+        <button class="tpl-btn" type="button" data-tpl="tpl-red">
+          <span class="tpl-name">4. Red Alert</span>
+          <span class="tpl-sample">Red Box + <span class="g">Mint</span> Key</span>
+        </button>
+        <button class="tpl-btn" type="button" data-tpl="tpl-neon" style="grid-column: span 2;">
+          <span class="tpl-name">5. Neon Glow</span>
+          <span class="tpl-sample">Glass Dark + <span class="g">NEON GREEN</span></span>
+        </button>
+      </div>
+
+      <textarea id="txt" placeholder="పూర్తి క్యాప్షన్స్ హిస్టరీ ఇక్కడ కనిపిస్తుంది (ఎడిట్ చేసి టెంప్లేట్ మార్చవచ్చు)..."></textarea>
 
       <div class="row">
         <button id="btnSrt" class="sec" type="button">Download .SRT</button>
@@ -133,6 +214,7 @@
     const txt = document.getElementById("txt");
     const stage = document.getElementById("stage");
     const tplSel = document.getElementById("tplSel");
+    const tplGrid = document.getElementById("tplGrid");
     const statusEl = document.getElementById("statusEl");
     const wm = document.getElementById("wm");
     const roleBadge = document.getElementById("roleBadge");
@@ -151,6 +233,7 @@
     let hideTimer = null;
     let typewriterTimer = null;
     let lastFinalIndex = 0;
+    let currentCaptionPlain = "";
 
     const savedKey = localStorage.getItem("groq_api_key") || "";
     if (savedKey) apiKeyInput.value = savedKey;
@@ -193,8 +276,21 @@
       syncWatermark();
     });
 
-    tplSel.addEventListener("change", () => {
-      stage.className = `stage ${tplSel.value}`;
+    function applyTemplate(tplName) {
+      stage.className = `stage ${tplName}`;
+      tplSel.value = tplName;
+      tplGrid.querySelectorAll(".tpl-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tpl === tplName);
+      });
+      if (currentCaptionPlain) {
+        renderHighlightedCaption(currentCaptionPlain, currentCaptionPlain.length);
+      }
+    }
+
+    tplSel.addEventListener("change", () => applyTemplate(tplSel.value));
+    tplGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tpl-btn");
+      if (btn) applyTemplate(btn.dataset.tpl);
     });
 
     const teMap = {
@@ -211,6 +307,31 @@
       return words.slice(-5).join(" ");
     }
 
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Highlights important/longer words and key letters in green
+    function highlightWordsHtml(text) {
+      const words = text.split(" ").filter(Boolean);
+      if (!words.length) return "";
+      const lastIdx = words.length - 1;
+      return words.map((w, idx) => {
+        const isImportant = idx === lastIdx || w.length >= 6;
+        if (!isImportant) return escapeHtml(w);
+        const head = escapeHtml(w.slice(0, 2));
+        const tail = escapeHtml(w.slice(2));
+        return `<span class="cap-hi">${head}</span>${tail}`;
+      }).join(" ");
+    }
+
+    function renderHighlightedCaption(fullText, charLimit) {
+      const sliced = fullText.slice(0, charLimit);
+      cap.innerHTML = highlightWordsHtml(sliced);
+    }
+
     function showCaptionTypewriter(rawText, autoHideMs = 2800) {
       clearTimeout(hideTimer);
       clearInterval(typewriterTimer);
@@ -221,13 +342,14 @@
         return;
       }
 
-      cap.textContent = "";
+      currentCaptionPlain = clean;
+      cap.innerHTML = "";
       cap.classList.add("show");
       let idx = 0;
 
       typewriterTimer = setInterval(() => {
         idx += 1;
-        cap.textContent = clean.slice(0, idx);
+        renderHighlightedCaption(clean, idx);
         if (idx >= clean.length) {
           clearInterval(typewriterTimer);
           hideTimer = setTimeout(hideCaption, autoHideMs);
@@ -238,9 +360,20 @@
     function hideCaption() {
       clearInterval(typewriterTimer);
       clearTimeout(hideTimer);
+      currentCaptionPlain = "";
       cap.classList.remove("show");
-      cap.textContent = "";
+      cap.innerHTML = "";
     }
+
+    txt.addEventListener("input", () => {
+      const lines = txt.value.split("\n").map(l => l.trim()).filter(Boolean);
+      const lastLine = lines[lines.length - 1] || "";
+      if (lastLine) {
+        showCaptionTypewriter(lastLine, 5000);
+      } else {
+        hideCaption();
+      }
+    });
 
     btnClear.addEventListener("click", () => {
       cues = [];
@@ -391,54 +524,4 @@
     }
 
     document.getElementById("btnSrt").addEventListener("click", () => {
-      const list = cues.length
-        ? cues
-        : historyLines.map((line, i) => ({ start: i * 3, end: i * 3 + 2.8, text: line }));
-      const srt = list.map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(c.end)}\n${c.text}\n`).join("\n");
-      const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "captions.srt";
-      a.click();
-    });
-
-    document.getElementById("btnFrame").addEventListener("click", () => {
-      if (!vid.videoWidth) {
-        statusEl.textContent = "ముందు వీడియో లోడ్ అవ్వనివ్వండి.";
-        return;
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = vid.videoWidth;
-      canvas.height = vid.videoHeight;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-
-      if (cap.textContent) {
-        const boxH = Math.round(canvas.height * 0.08);
-        const boxY = Math.round(canvas.height * 0.82);
-        ctx.fillStyle = "rgba(0,0,0,0.78)";
-        ctx.fillRect(36, boxY, canvas.width - 72, boxH);
-        ctx.fillStyle = "#ffd54f";
-        ctx.font = `bold ${Math.round(canvas.width * 0.036)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(cap.textContent, canvas.width / 2, boxY + boxH / 2);
-      }
-
-      if (!isManager) {
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.font = `bold ${Math.round(canvas.width * 0.03)}px sans-serif`;
-        ctx.textAlign = "right";
-        ctx.fillText("AKSHAY AI LAB", canvas.width - 28, 56);
-      }
-
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = "caption-frame.png";
-      a.click();
-    });
-
-    syncWatermark();
-  </script>
-</body>
-</html>
+      const
