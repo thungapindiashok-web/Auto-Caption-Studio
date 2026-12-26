@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akshay AI Lab — Auto Caption Studio</title>
+  <title>Akshay AI Lab — Single File Auto Caption Studio</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -15,8 +15,8 @@
       --red: #e03e3e;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--txt); padding: 16px; }
-    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+    body { margin: 0; background: var(--bg); color: var(--txt); padding: 14px; }
+    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     h1 { margin: 0 0 4px; font-size: 20px; color: var(--gold); }
     .sub { margin: 0; font-size: 13px; color: var(--muted); }
@@ -26,12 +26,13 @@
       background: #0d1018; color: var(--txt); padding: 10px 12px; font-size: 14px;
     }
     input, select { flex: 1; min-width: 120px; }
-    button { cursor: pointer; font-weight: 600; background: var(--gold); color: #111; border: none; }
+    button { cursor: pointer; font-weight: 700; background: var(--gold); color: #111; border: none; }
     button.sec { background: #1e2536; color: var(--txt); border: 1px solid var(--line); }
+    button.red { background: var(--red); color: #fff; }
     .stage {
-      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 460px;
+      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 440px;
       background: #050609; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; margin-top: 10px;
     }
     video { width: 100%; height: 100%; object-fit: cover; display: none; }
     video.show { display: block; }
@@ -41,59 +42,50 @@
       padding: 8px 12px; border-radius: 10px; pointer-events: none;
       text-transform: uppercase; letter-spacing: 0.5px;
     }
-    .tpl-gold .caption { background: rgba(0,0,0,0.72); color: #ffd54f; border: 1px solid rgba(245,185,66,0.5); }
+    .tpl-gold .caption { background: rgba(0,0,0,0.75); color: #ffd54f; border: 1px solid rgba(245,185,66,0.55); }
     .tpl-red .caption { background: var(--red); color: #fff; }
-    .tpl-clean .caption { background: rgba(15,18,26,0.85); color: #fff; }
+    .tpl-clean .caption { background: rgba(15,18,26,0.88); color: #fff; }
     .watermark {
       position: absolute; top: 12px; right: 12px;
-      background: rgba(0,0,0,0.62); color: rgba(255,255,255,0.9);
-      border: 1px solid rgba(245,185,66,0.45); padding: 4px 10px;
+      background: rgba(0,0,0,0.62); color: rgba(255,255,255,0.92);
+      border: 1px solid rgba(245,185,66,0.5); padding: 4px 10px;
       border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
       pointer-events: none;
     }
     .watermark.hidden { display: none; }
     .status { font-size: 13px; color: var(--gold); margin-top: 8px; min-height: 18px; word-break: break-word; }
-    textarea { width: 100%; min-height: 78px; margin-top: 8px; resize: vertical; }
+    textarea { width: 100%; min-height: 76px; margin-top: 8px; resize: vertical; }
     .badge { display: inline-block; font-size: 12px; padding: 4px 9px; border-radius: 999px; background: #1e2536; color: var(--gold); margin-top: 8px; }
-    .loader {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      align-items: center; justify-content: center; z-index: 99; flex-direction: column; gap: 10px;
-    }
-    .loader.show { display: flex; }
-    .spinner {
-      width: 54px; height: 54px; border-radius: 50%;
-      border: 5px solid rgba(255,255,255,0.18); border-top-color: var(--gold);
-      animation: spin 0.8s linear infinite;
-    }
-    .loader-txt { font-size: 13px; color: var(--gold); font-weight: 600; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
   </style>
 </head>
 <body>
-  <div class="loader" id="loader">
-    <div class="spinner"></div>
-    <div class="loader-txt">Auto captions generate avutunnayi...</div>
-  </div>
-
   <div class="wrap">
     <div class="card">
       <h1>Akshay AI Lab Studio</h1>
-      <p class="sub">వీడియో అప్‌లోడ్ చేయగానే Auto Captions + Templates</p>
+      <p class="sub">Worker అవసరం లేదు — ఒకే HTML ఫైల్‌లో Auto Captions</p>
 
-      <div id="authBox">
-        <div class="row">
-          <input id="mgrEmail" type="email" placeholder="Manager Email" />
-          <input id="mgrPass" type="password" placeholder="Password" />
-        </div>
-        <div class="row">
-          <button id="btnLogin" type="button">Manager Login</button>
-          <button id="btnLogout" class="sec" type="button" style="display:none;">Logout</button>
-        </div>
+      <div class="row">
+        <input id="mgrEmail" type="email" placeholder="Manager Email" />
+        <input id="mgrPass" type="password" placeholder="Password" />
+      </div>
+      <div class="row">
+        <button id="btnLogin" type="button">Manager Login</button>
+        <button id="btnLogout" class="sec" type="button" style="display:none;">Logout</button>
       </div>
       <div class="badge" id="roleBadge">User Mode: Watermark ON (AKSHAY AI LAB)</div>
     </div>
 
     <div class="card">
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="Optional: Groq API Key (gsk_...) పెట్టండి" />
+        <button id="btnSaveKey" class="sec" type="button">Save Key</button>
+      </div>
+      <p class="note">
+        * <b>API Key లేకుండా:</b> కింద "Start Mic" నొక్కి మాట్లాడండి/వీడియో ప్లే చేయండి.<br>
+        * <b>API Key తో:</b> వీడియో సెలెక్ట్ చేయగానే డైరెక్ట్‌గా Auto Captions వచ్చేస్తాయి.
+      </p>
+
       <div class="row">
         <input id="fVid" type="file" accept="video/*,audio/*" />
         <select id="tplSel">
@@ -103,7 +95,12 @@
         </select>
       </div>
 
-      <div class="status" id="statusEl">వీడియో సెలెక్ట్ చేయండి...</div>
+      <div class="row">
+        <button id="btnMic" type="button">Start Mic Auto-Caption</button>
+        <button id="btnStopMic" class="red" type="button" style="display:none;">Stop Mic</button>
+      </div>
+
+      <div class="status" id="statusEl">వీడియో సెలెక్ట్ చేయండి లేదా Start Mic నొక్కండి...</div>
 
       <div class="stage tpl-gold" id="stage">
         <video id="vid" controls playsinline></video>
@@ -111,7 +108,7 @@
         <div class="caption" id="cap">AUTO CAPTIONS READY</div>
       </div>
 
-      <textarea id="txt" placeholder="Captions ఇక్కడ కనిపిస్తాయి, కావాలంటే మార్చుకోవచ్చు..."></textarea>
+      <textarea id="txt" placeholder="క్యాప్షన్స్ ఇక్కడ ఆటోమేటిక్‌గా వస్తాయి..."></textarea>
 
       <div class="row">
         <button id="btnSrt" class="sec" type="button">Download .SRT</button>
@@ -121,11 +118,11 @@
   </div>
 
   <script>
-    const WORKER_URL = "https://akshayautocap.thungapindiashok.workers.dev";
     const MGR_EMAIL = "thungapindiashok@gmail.com";
     const MGR_PASS  = "Akshay@2026";
 
-    const loader = document.getElementById("loader");
+    const apiKeyInput = document.getElementById("apiKey");
+    const btnSaveKey = document.getElementById("btnSaveKey");
     const fVid = document.getElementById("fVid");
     const vid = document.getElementById("vid");
     const cap = document.getElementById("cap");
@@ -139,16 +136,27 @@
     const mgrPass = document.getElementById("mgrPass");
     const btnLogin = document.getElementById("btnLogin");
     const btnLogout = document.getElementById("btnLogout");
+    const btnMic = document.getElementById("btnMic");
+    const btnStopMic = document.getElementById("btnStopMic");
 
     let cues = [];
     let isManager = false;
+    let recognition = null;
 
-    function formatErr(err) {
-      if (!err) return "Unknown error";
-      if (typeof err === "string") return err;
-      if (err.message) return err.message;
-      try { return JSON.stringify(err); } catch { return String(err); }
-    }
+    // Load saved Groq key if available
+    const savedKey = localStorage.getItem("groq_api_key") || "";
+    if (savedKey) apiKeyInput.value = savedKey;
+
+    btnSaveKey.addEventListener("click", () => {
+      const k = apiKeyInput.value.trim();
+      if (!k) {
+        localStorage.removeItem("groq_api_key");
+        statusEl.textContent = "API Key cleared.";
+        return;
+      }
+      localStorage.setItem("groq_api_key", k);
+      statusEl.textContent = "Groq API Key saved in this browser!";
+    });
 
     function syncWatermark() {
       wm.classList.toggle("hidden", isManager);
@@ -190,22 +198,26 @@
     };
     const toTanglish = (s) => [...s].map(c => teMap[c] ?? c).join("").toUpperCase();
 
-    async function autoTranscribeVideo(file) {
-      statusEl.textContent = "Auto captions generate avutunnayi...";
+    // Direct Groq Transcription (No Cloudflare Worker needed!)
+    async function transcribeDirectWithGroq(file, key) {
+      statusEl.textContent = "AI క్యాప్షన్స్ జనరేట్ చేస్తోంది... కొద్దిసేపు ఆగండి";
       cues = [];
-      loader.classList.add("show");
-
       try {
         const fd = new FormData();
         fd.append("file", file, file.name || "video.mp4");
+        fd.append("model", "whisper-large-v3-turbo");
+        fd.append("language", "te");
+        fd.append("response_format", "verbose_json");
 
-        const res = await fetch(WORKER_URL, { method: "POST", body: fd });
-        const raw = await res.text();
-        let data;
-        try { data = JSON.parse(raw); } catch { data = { error: raw || `HTTP ${res.status}` }; }
+        const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${key}` },
+          body: fd,
+        });
 
-        if (!res.ok || data.error) {
-          throw new Error(formatErr(data.error || `HTTP ${res.status}`));
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
         }
 
         if (Array.isArray(data.segments) && data.segments.length) {
@@ -223,16 +235,28 @@
         if (cues.length) {
           cap.textContent = cues[0].text;
           txt.value = cues.map(c => c.text).join(" / ");
-          statusEl.textContent = `Auto captions ready (${cues.length} lines).`;
+          statusEl.textContent = `Auto captions ready (${cues.length} lines)! వీడియో ప్లే చేయండి.`;
         } else {
-          statusEl.textContent = "Speech detect కాలేదు; కింద టైప్ చేయండి.";
+          statusEl.textContent = "వాయిస్ వినిపించలేదు. కింద Start Mic వాడి చూడండి.";
         }
       } catch (err) {
-        statusEl.textContent = `Error: ${formatErr(err)}`;
-      } finally {
-        loader.classList.remove("show");
+        statusEl.textContent = `Error: ${err.message}`;
       }
     }
+
+    fVid.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      vid.src = URL.createObjectURL(f);
+      vid.classList.add("show");
+
+      const key = (apiKeyInput.value.trim() || localStorage.getItem("groq_api_key") || "");
+      if (key) {
+        await transcribeDirectWithGroq(f, key);
+      } else {
+        statusEl.textContent = "వీడియో లోడ్ అయింది! API Key పెడితే ఆటోమేటిక్ వస్తుంది, లేదా 'Start Mic' నొక్కండి.";
+      }
+    });
 
     vid.addEventListener("timeupdate", () => {
       if (!cues.length) return;
@@ -246,12 +270,47 @@
       cap.textContent = txt.value.trim().toUpperCase() || "AUTO CAPTIONS READY";
     });
 
-    fVid.addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      vid.src = URL.createObjectURL(f);
-      vid.classList.add("show");
-      await autoTranscribeVideo(f);
+    // Free Live Browser Mic Auto-Captions (No API Key needed)
+    btnMic.addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        statusEl.textContent = "ఈ బ్రౌజర్‌లో Live Mic సపోర్ట్ లేదు (Chrome వాడండి).";
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = "te-IN";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        btnMic.style.display = "none";
+        btnStopMic.style.display = "inline-block";
+        statusEl.textContent = "మైక్ వింటోంది... తెలుగు/ఇంగ్లీష్ లో మాట్లాడండి!";
+      };
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const tang = toTanglish(transcript.trim());
+        if (tang) {
+          cap.textContent = tang;
+          txt.value = tang;
+        }
+      };
+      recognition.onerror = (e) => {
+        statusEl.textContent = `Mic Error: ${e.error}`;
+      };
+      recognition.onend = () => {
+        btnMic.style.display = "inline-block";
+        btnStopMic.style.display = "none";
+      };
+      recognition.start();
+    });
+
+    btnStopMic.addEventListener("click", () => {
+      if (recognition) recognition.stop();
+      statusEl.textContent = "Mic ఆగింది.";
     });
 
     function fmtSrt(sec) {
@@ -284,7 +343,7 @@
       const ctx = canvas.getContext("2d");
       ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.fillStyle = "rgba(0,0,0,0.75)";
       ctx.fillRect(24, canvas.height * 0.74, canvas.width - 48, 110);
       ctx.fillStyle = "#ffd54f";
       ctx.font = `bold ${Math.round(canvas.width * 0.05)}px sans-serif`;
