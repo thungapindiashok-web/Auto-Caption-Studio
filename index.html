@@ -64,7 +64,7 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    input[type="password"], textarea, button {
+    input[type="password"], textarea, button, label.btn-like {
       border-radius: 12px;
       border: 1px solid var(--line);
       background: #060b09;
@@ -72,33 +72,41 @@
       padding: 10px 12px;
       font-size: 13px;
     }
-    button {
+    button, label.btn-like {
       cursor: pointer;
       font-weight: 700;
       background: var(--green);
       color: #041109;
       border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    button:active { transform: scale(0.98); }
-    button.ghost {
+    button:active, label.btn-like:active { transform: scale(0.98); }
+    button.ghost, label.btn-like.ghost {
       background: var(--panel-2);
       color: var(--txt);
       border: 1px solid var(--line);
     }
 
-    /* Hidden real file input */
-    #fVid { display: none; }
+    /* Native-friendly hidden file input (never display:none) */
+    .sr-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
 
-    /* Empty Upload Dropzone (no blank black box before upload) */
     .upload-box {
       width: 100%;
       aspect-ratio: 9 / 14;
       max-height: 400px;
       border-radius: 18px;
       border: 1.5px dashed rgba(46, 229, 123, 0.45);
-      background:
-        linear-gradient(180deg, rgba(16, 33, 25, 0.72), rgba(7, 14, 11, 0.92));
+      background: linear-gradient(180deg, rgba(16, 33, 25, 0.72), rgba(7, 14, 11, 0.92));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -130,7 +138,6 @@
       box-shadow: 0 0 22px rgba(46, 229, 123, 0.28);
     }
 
-    /* Loaded Video Stage */
     .stage {
       position: relative;
       width: 100%;
@@ -207,7 +214,6 @@
       margin-top: 10px;
     }
 
-    /* Running Caption Strip */
     .ticker-wrap {
       margin-top: 10px;
       border-radius: 12px;
@@ -235,66 +241,17 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* Template Themes */
-    .tpl-green-black .caption {
-      background: rgba(4, 14, 9, 0.88);
-      color: var(--white);
-      border: 1px solid rgba(46, 229, 123, 0.65);
-    }
-    .tpl-white-clean .caption {
-      background: rgba(0, 0, 0, 0.78);
-      color: var(--white);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
+    .tpl-green-black .caption { background: rgba(4, 14, 9, 0.88); color: var(--white); border: 1px solid rgba(46, 229, 123, 0.65); }
+    .tpl-white-clean .caption { background: rgba(0, 0, 0, 0.78); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.25); }
     .tpl-white-clean .hi { color: var(--white); text-shadow: none; }
-    .tpl-neon-emerald .caption {
-      background: rgba(3, 22, 14, 0.92);
-      color: #d9ffea;
-      border: 1px solid var(--green);
-      box-shadow: 0 0 22px rgba(46, 229, 123, 0.45);
-    }
-    .tpl-pill-dark .caption {
-      background: #090d0b;
-      color: var(--white);
-      border-radius: 999px;
-      border: 1px solid rgba(46, 229, 123, 0.4);
-    }
-    .tpl-line-accent .caption {
-      background: rgba(0, 0, 0, 0.82);
-      color: var(--white);
-      border-left: 4px solid var(--green);
-      border-radius: 6px 14px 14px 6px;
-      text-align: left;
-    }
+    .tpl-neon-emerald .caption { background: rgba(3, 22, 14, 0.92); color: #d9ffea; border: 1px solid var(--green); box-shadow: 0 0 22px rgba(46, 229, 123, 0.45); }
+    .tpl-pill-dark .caption { background: #090d0b; color: var(--white); border-radius: 999px; border: 1px solid rgba(46, 229, 123, 0.4); }
+    .tpl-line-accent .caption { background: rgba(0, 0, 0, 0.82); color: var(--white); border-left: 4px solid var(--green); border-radius: 6px 14px 14px 6px; text-align: left; }
 
-    .sec-title {
-      margin: 12px 0 8px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--green);
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-    .tpl-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .tpl-btn {
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: #070d0a;
-      border: 1px solid var(--line);
-      color: var(--txt);
-      display: grid;
-      gap: 3px;
-    }
-    .tpl-btn.active {
-      border-color: var(--green);
-      background: rgba(46, 229, 123, 0.12);
-      box-shadow: 0 0 0 1px rgba(46, 229, 123, 0.4);
-    }
+    .sec-title { margin: 12px 0 8px; font-size: 12px; font-weight: 800; color: var(--green); letter-spacing: 0.4px; text-transform: uppercase; }
+    .tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tpl-btn { text-align: left; padding: 10px 12px; border-radius: 14px; background: #070d0a; border: 1px solid var(--line); color: var(--txt); display: grid; gap: 3px; }
+    .tpl-btn.active { border-color: var(--green); background: rgba(46, 229, 123, 0.12); box-shadow: 0 0 0 1px rgba(46, 229, 123, 0.4); }
     .tpl-btn strong { font-size: 12px; color: var(--white); }
     .tpl-btn small { font-size: 11px; color: var(--muted); }
     .tpl-btn small span { color: var(--green); font-weight: 800; }
@@ -320,17 +277,15 @@
         <button id="btnSaveKey" class="ghost" type="button">Save Key</button>
       </div>
 
-      <input id="fVid" type="file" accept="video/*,audio/*" />
+      <input id="fVid" class="sr-file" type="file" accept="video/*" />
 
-      <!-- Shown BEFORE upload -->
       <div class="upload-box" id="uploadBox">
         <div class="upload-icon">+</div>
         <h2>వీడియో అప్‌లోడ్ చేయండి</h2>
         <p>ముందు మీ వీడియో స్క్రీన్‌పై లోడ్ అవుతుంది, ఆ తర్వాత ఆటోమేటిక్ క్యాప్షన్స్ జనరేట్ అవుతాయి.</p>
-        <button class="btn-upload-big" id="btnUploadBig" type="button">Upload Video</button>
+        <label class="btn-like btn-upload-big" for="fVid">Upload Video</label>
       </div>
 
-      <!-- Shown AFTER video loads -->
       <div class="stage tpl-green-black" id="stage">
         <video id="vid" controls playsinline preload="metadata"></video>
         <div class="proc-overlay" id="procOverlay">
@@ -341,7 +296,7 @@
       </div>
 
       <div class="video-toolbar" id="videoToolbar" style="display:none;">
-        <button id="btnChangeVid" class="ghost" type="button">Change Video</button>
+        <label class="btn-like ghost" for="fVid">Change Video</label>
         <button id="btnRegen" class="ghost" type="button">Re-Generate</button>
         <button id="btnClear" class="ghost" type="button">Clear</button>
       </div>
@@ -353,7 +308,7 @@
         </div>
       </div>
 
-      <div class="status" id="statusEl">Upload Video బటన్ నొక్కి వీడియో సెలెక్ట్ చేయండి.</div>
+      <div class="status" id="statusEl">Upload Video బటన్ నొక్కి గ్యాలరీ నుండి వీడియో సెలెక్ట్ చేయండి.</div>
 
       <div class="sec-title">Caption Style Templates (ఎప్పుడైనా మార్చవచ్చు)</div>
       <div class="tpl-grid" id="tplGrid">
@@ -392,11 +347,9 @@
     const apiKeyInput = document.getElementById("apiKey");
     const btnSaveKey = document.getElementById("btnSaveKey");
     const fVid = document.getElementById("fVid");
-    const btnUploadBig = document.getElementById("btnUploadBig");
     const uploadBox = document.getElementById("uploadBox");
     const stage = document.getElementById("stage");
     const videoToolbar = document.getElementById("videoToolbar");
-    const btnChangeVid = document.getElementById("btnChangeVid");
     const btnRegen = document.getElementById("btnRegen");
     const btnClear = document.getElementById("btnClear");
     const vid = document.getElementById("vid");
@@ -429,9 +382,6 @@
       localStorage.setItem("groq_api_key", k);
       statusEl.textContent = "Groq API Key సేవ్ అయింది.";
     });
-
-    btnUploadBig.addEventListener("click", () => fVid.click());
-    btnChangeVid.addEventListener("click", () => fVid.click());
 
     const teMap = {
       'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ee','ఉ':'u','ఊ':'oo','ఎ':'e','ఏ':'ae','ఐ':'ai','ఒ':'o','ఓ':'oo','ఔ':'au',
@@ -530,7 +480,7 @@
       hideCaption();
       updateTicker([]);
       livePill.textContent = "READY";
-      statusEl.textContent = "Upload Video బటన్ నొక్కి వీడియో సెలెక్ట్ చేయండి.";
+      statusEl.textContent = "Upload Video బటన్ నొక్కి గ్యాలరీ నుండి వీడియో సెలెక్ట్ చేయండి.";
     });
 
     function buildFallbackCues(fileName, durationSec) {
@@ -592,4 +542,15 @@
           statusEl.textContent = `AI Auto-Captions ready (${cues.length} lines). Play video!`;
         } else {
           cues = buildFallbackCues(currentFile.name, vid.duration);
+          statusEl.textContent = "Auto timeline captions generated (add Groq API Key for exact voice).";
+        }
+      } catch (err) {
+        cues = buildFallbackCues(currentFile.name, vid.duration);
+        statusEl.textContent = `Fallback captions used: ${err.message}`;
+      } finally {
+        procOverlay.classList.remove("show");
+        livePill.textContent = "AUTO READY";
+      }
+
+      const lines = cues.map(c => c.text);
  
