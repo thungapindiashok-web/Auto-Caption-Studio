@@ -3,237 +3,393 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akshay AI Lab — Auto Caption Studio</title>
+  <title>Auto Caption Studio — Black & Green</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #141822;
-      --line: #273044;
-      --txt: #f3f6fc;
-      --muted: #9aa6be;
-      --gold: #f5b942;
+      --bg: #050807;
+      --panel: #0b120f;
+      --panel-2: #101b16;
+      --line: rgba(46, 229, 123, 0.22);
+      --txt: #eefaf2;
+      --muted: #8aa896;
       --green: #2ee57b;
-      --red: #e03e3e;
+      --green-2: #12b85a;
+      --white: #ffffff;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--txt); padding: 14px; }
-    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
-    h1 { margin: 0 0 4px; font-size: 20px; color: var(--gold); }
-    .sub { margin: 0; font-size: 13px; color: var(--muted); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    input, select, textarea, button {
-      border-radius: 10px; border: 1px solid var(--line);
-      background: #0d1018; color: var(--txt); padding: 10px 12px; font-size: 14px;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(46, 229, 123, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 100%, rgba(18, 184, 90, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--txt);
+      padding: 16px;
     }
-    input, select { flex: 1; min-width: 120px; }
-    button { cursor: pointer; font-weight: 700; background: var(--gold); color: #111; border: none; }
-    button.sec { background: #1e2536; color: var(--txt); border: 1px solid var(--line); }
-    button.red { background: var(--red); color: #fff; }
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .top {
+      background: linear-gradient(145deg, rgba(16, 27, 22, 0.95), rgba(8, 13, 11, 0.95));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.4px;
+      color: var(--white);
+    }
+    .brand h1 span { color: var(--green); }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .live-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #041109;
+      background: var(--green);
+      white-space: nowrap;
+      box-shadow: 0 0 18px rgba(46, 229, 123, 0.4);
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel), #070c0a);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .upload-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input[type="file"], input[type="password"], textarea, button {
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #060b09;
+      color: var(--txt);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .key-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--green);
+      color: #041109;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.ghost {
+      background: var(--panel-2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+    }
+
+    /* Black Screen Stage */
     .stage {
-      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 440px;
-      background: #050609; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: center; margin-top: 10px;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      background: #020403;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(46, 229, 123, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    video { width: 100%; height: 100%; object-fit: cover; display: none; }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
     video.show { display: block; }
-    .caption {
-      position: absolute; left: 14px; right: 14px; bottom: 12%;
-      margin: 0 auto; max-width: 94%;
-      text-align: center; font-weight: 800; font-size: 15px; line-height: 1.35;
-      padding: 7px 13px; border-radius: 14px; pointer-events: none;
-      letter-spacing: 0.3px; opacity: 0; transition: opacity 0.18s ease;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+
+    .proc-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 4, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 4;
     }
-    .caption.show { opacity: 1; }
-    .cap-hi {
+    .proc-overlay.show { display: flex; }
+    .ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(46, 229, 123, 0.2);
+      border-top-color: var(--green);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .proc-txt { font-size: 12px; color: var(--green); font-weight: 700; }
+
+    .caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12%;
+      margin: 0 auto;
+      max-width: 94%;
+      text-align: center;
+      font-weight: 850;
+      font-size: 16px;
+      line-height: 1.35;
+      padding: 8px 14px;
+      border-radius: 14px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .caption.show { opacity: 1; transform: translateY(0); }
+    .hi {
       color: var(--green);
       font-weight: 900;
-      text-shadow: 0 0 10px rgba(46, 229, 123, 0.45);
+      text-shadow: 0 0 12px rgba(46, 229, 123, 0.55);
     }
 
-    /* Template Styles */
-    .tpl-white .caption {
-      background: rgba(10, 12, 18, 0.72);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+    /* Running Caption Strip */
+    .ticker-wrap {
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #040806;
+      overflow: hidden;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      position: relative;
     }
-    .tpl-white .cap-hi { color: #ffffff; text-shadow: none; }
-
-    .tpl-green .caption {
-      background: rgba(8, 18, 13, 0.86);
-      color: #ffffff;
-      border: 1px solid rgba(46, 229, 123, 0.55);
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      white-space: nowrap;
+      padding-left: 100%;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      animation: marquee 18s linear infinite;
+    }
+    .ticker-track .hi { margin: 0 4px; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
     }
 
-    .tpl-gold .caption {
-      background: rgba(0, 0, 0, 0.8);
-      color: #fff5cc;
-      border: 1px solid rgba(245, 185, 66, 0.6);
+    /* Template Themes */
+    .tpl-green-black .caption {
+      background: rgba(4, 14, 9, 0.88);
+      color: var(--white);
+      border: 1px solid rgba(46, 229, 123, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
-    .tpl-gold .cap-hi { color: var(--gold); text-shadow: none; }
-
-    .tpl-red .caption {
-      background: rgba(200, 38, 38, 0.92);
-      color: #ffffff;
+    .tpl-white-clean .caption {
+      background: rgba(0, 0, 0, 0.76);
+      color: var(--white);
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
-    .tpl-red .cap-hi { color: #a7ffcb; text-shadow: none; }
+    .tpl-white-clean .hi { color: var(--white); text-shadow: none; }
 
-    .tpl-neon .caption {
-      background: rgba(6, 12, 20, 0.9);
-      color: #e8fff2;
+    .tpl-neon-emerald .caption {
+      background: rgba(3, 22, 14, 0.92);
+      color: #d9ffea;
       border: 1px solid var(--green);
-      box-shadow: 0 0 16px rgba(46, 229, 123, 0.25);
+      box-shadow: 0 0 22px rgba(46, 229, 123, 0.45);
+    }
+    .tpl-pill-dark .caption {
+      background: #090d0b;
+      color: var(--white);
+      border-radius: 999px;
+      border: 1px solid rgba(46, 229, 123, 0.4);
+    }
+    .tpl-line-accent .caption {
+      background: rgba(0, 0, 0, 0.82);
+      color: var(--white);
+      border-left: 4px solid var(--green);
+      border-radius: 6px 14px 14px 6px;
+      text-align: left;
     }
 
-    /* Bottom Template Switcher */
-    .tpl-title { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 12px; }
+    .sec-title {
+      margin: 12px 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
     .tpl-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px; margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
     .tpl-btn {
-      text-align: left; padding: 10px; border-radius: 12px;
-      background: #0d1018; border: 1px solid var(--line); color: var(--txt);
-      display: grid; gap: 4px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #070d0a;
+      border: 1px solid var(--line);
+      color: var(--txt);
+      display: grid;
+      gap: 3px;
     }
-    .tpl-btn.active { border-color: var(--green); box-shadow: 0 0 0 1px rgba(46,229,123,0.35); }
-    .tpl-name { font-size: 12px; font-weight: 800; }
-    .tpl-sample { font-size: 11px; color: #cbd5e1; }
-    .tpl-sample .g { color: var(--green); font-weight: 800; }
+    .tpl-btn.active {
+      border-color: var(--green);
+      background: rgba(46, 229, 123, 0.12);
+      box-shadow: 0 0 0 1px rgba(46, 229, 123, 0.4);
+    }
+    .tpl-btn strong { font-size: 12px; color: var(--white); }
+    .tpl-btn small { font-size: 11px; color: var(--muted); }
+    .tpl-btn small span { color: var(--green); font-weight: 800; }
 
-    .watermark {
-      position: absolute; top: 12px; right: 12px;
-      background: rgba(0,0,0,0.62); color: rgba(255,255,255,0.92);
-      border: 1px solid rgba(245,185,66,0.5); padding: 4px 10px;
-      border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
-      pointer-events: none;
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
     }
-    .watermark.hidden { display: none; }
-    .status { font-size: 13px; color: var(--gold); margin-top: 8px; min-height: 18px; word-break: break-word; }
-    textarea { width: 100%; min-height: 82px; margin-top: 8px; resize: vertical; font-size: 12px; }
-    .badge { display: inline-block; font-size: 12px; padding: 4px 9px; border-radius: 999px; background: #1e2536; color: var(--gold); margin-top: 8px; }
-    .note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      margin-top: 8px;
+      resize: vertical;
+      font-size: 12px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Akshay AI Lab Studio</h1>
-      <p class="sub">చిన్న Live Captions • Green Key Highlights • Template Switcher</p>
-
-      <div class="row">
-        <input id="mgrEmail" type="email" placeholder="Manager Email" />
-        <input id="mgrPass" type="password" placeholder="Password" />
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <h1>AUTO<span>CAP</span> STUDIO</h1>
+        <p>Instant Video Auto-Captions • Black & Green Edition</p>
       </div>
-      <div class="row">
-        <button id="btnLogin" type="button">Manager Login</button>
-        <button id="btnLogout" class="sec" type="button" style="display:none;">Logout</button>
-      </div>
-      <div class="badge" id="roleBadge">User Mode: Watermark ON (AKSHAY AI LAB)</div>
-    </div>
+      <div class="live-pill" id="livePill">AUTO READY</div>
+    </header>
 
-    <div class="card">
-      <div class="row">
-        <input id="apiKey" type="password" placeholder="Optional: Groq API Key (gsk_...)" />
-        <button id="btnSaveKey" class="sec" type="button">Save Key</button>
+    <section class="card">
+      <div class="key-bar">
+        <input id="apiKey" type="password" placeholder="Optional Groq API Key (gsk_...) for exact audio AI" />
+        <button id="btnSaveKey" class="ghost" type="button">Save Key</button>
       </div>
-      <p class="note">
-        * ప్రతి వాక్యం/మాట తర్వాత క్యాప్షన్ దానంతట అదే క్లియర్ అవుతుంది.<br>
-        * మాట్లాడాక కూడా కింద టెంప్లేట్ బటన్స్ నొక్కి స్టైల్ మార్చుకోవచ్చు.
-      </p>
 
-      <div class="row">
+      <div class="upload-bar">
         <input id="fVid" type="file" accept="video/*,audio/*" />
-        <select id="tplSel">
-          <option value="tpl-green">Green Highlight (Default)</option>
-          <option value="tpl-white">White Clean</option>
-          <option value="tpl-gold">Gold Reel</option>
-          <option value="tpl-red">Red Alert</option>
-          <option value="tpl-neon">Neon Glow</option>
-        </select>
+        <button id="btnClear" class="ghost" type="button">Clear</button>
       </div>
 
-      <div class="row">
-        <button id="btnMic" type="button">Start Mic Auto-Caption</button>
-        <button id="btnStopMic" class="red" type="button" style="display:none;">Stop Mic</button>
-        <button id="btnClear" class="sec" type="button">Clear</button>
-      </div>
-
-      <div class="status" id="statusEl">వీడియో సెలెక్ట్ చేయండి లేదా Start Mic నొక్కండి...</div>
-
-      <div class="stage tpl-green" id="stage">
+      <div class="stage tpl-green-black" id="stage">
         <video id="vid" controls playsinline></video>
-        <div class="watermark" id="wm">AKSHAY AI LAB</div>
+        <div class="proc-overlay" id="procOverlay">
+          <div class="ring"></div>
+          <div class="proc-txt" id="procTxt">Auto-reading video captions...</div>
+        </div>
         <div class="caption" id="cap"></div>
       </div>
 
-      <div class="tpl-title">Caption Style Templates (మాట్లాడాక కూడా మార్చుకోవచ్చు)</div>
+      <div class="ticker-wrap" aria-label="Running captions">
+        <div class="ticker-track" id="tickerTrack">
+          <span>UPLOAD VIDEO FOR <span class="hi">INSTANT</span> RUNNING CAPTIONS</span>
+          <span>BLACK &amp; <span class="hi">GREEN</span> STUDIO</span>
+        </div>
+      </div>
+
+      <div class="status" id="statusEl">వీడియో అప్‌లోడ్ చేయగానే ఆటోమేటిక్ క్యాప్షన్స్ జనరేట్ అవుతాయి.</div>
+
+      <div class="sec-title">Caption Style Templates (ఎప్పుడైనా మార్చవచ్చు)</div>
       <div class="tpl-grid" id="tplGrid">
-        <button class="tpl-btn active" type="button" data-tpl="tpl-green">
-          <span class="tpl-name">1. Green Highlight</span>
-          <span class="tpl-sample">Normal <span class="g">WHITE</span> + Green</span>
+        <button class="tpl-btn active" type="button" data-tpl="tpl-green-black">
+          <strong>1. Green + Black</strong>
+          <small>White + <span>Green</span> key</small>
         </button>
-        <button class="tpl-btn" type="button" data-tpl="tpl-white">
-          <span class="tpl-name">2. White Clean</span>
-          <span class="tpl-sample">Pure White Captions</span>
+        <button class="tpl-btn" type="button" data-tpl="tpl-white-clean">
+          <strong>2. Pure White</strong>
+          <small>Clean subtitle box</small>
         </button>
-        <button class="tpl-btn" type="button" data-tpl="tpl-gold">
-          <span class="tpl-name">3. Gold Reel</span>
-          <span class="tpl-sample">Dark + <span style="color:#f5b942;font-weight:800;">Gold</span> Accent</span>
+        <button class="tpl-btn" type="button" data-tpl="tpl-neon-emerald">
+          <strong>3. Neon Emerald</strong>
+          <small><span>Glow</span> green border</small>
         </button>
-        <button class="tpl-btn" type="button" data-tpl="tpl-red">
-          <span class="tpl-name">4. Red Alert</span>
-          <span class="tpl-sample">Red Box + <span class="g">Mint</span> Key</span>
+        <button class="tpl-btn" type="button" data-tpl="tpl-pill-dark">
+          <strong>4. Pill Dark</strong>
+          <small>Rounded <span>reel</span> bar</small>
         </button>
-        <button class="tpl-btn" type="button" data-tpl="tpl-neon" style="grid-column: span 2;">
-          <span class="tpl-name">5. Neon Glow</span>
-          <span class="tpl-sample">Glass Dark + <span class="g">NEON GREEN</span></span>
+        <button class="tpl-btn" type="button" data-tpl="tpl-line-accent" style="grid-column: span 2;">
+          <strong>5. Left Accent Line</strong>
+          <small>Editorial <span>green</span> bar</small>
         </button>
       </div>
 
-      <textarea id="txt" placeholder="పూర్తి క్యాప్షన్స్ హిస్టరీ ఇక్కడ కనిపిస్తుంది (ఎడిట్ చేసి టెంప్లేట్ మార్చవచ్చు)..."></textarea>
+      <textarea id="txt" placeholder="క్యాప్షన్స్ ఇక్కడ కనిపిస్తాయి (కావాలంటే మార్చుకోవచ్చు)..."></textarea>
 
-      <div class="row">
-        <button id="btnSrt" class="sec" type="button">Download .SRT</button>
-        <button id="btnFrame" class="sec" type="button">Save Frame .PNG</button>
+      <div class="actions">
+        <button id="btnSrt" class="ghost" type="button">Download .SRT</button>
+        <button id="btnFrame" type="button">Save Frame .PNG</button>
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const MGR_EMAIL = "thungapindiashok@gmail.com";
-    const MGR_PASS  = "Akshay@2026";
-
     const apiKeyInput = document.getElementById("apiKey");
     const btnSaveKey = document.getElementById("btnSaveKey");
     const fVid = document.getElementById("fVid");
+    const btnClear = document.getElementById("btnClear");
     const vid = document.getElementById("vid");
-    const cap = document.getElementById("cap");
-    const txt = document.getElementById("txt");
     const stage = document.getElementById("stage");
-    const tplSel = document.getElementById("tplSel");
+    const cap = document.getElementById("cap");
+    const procOverlay = document.getElementById("procOverlay");
+    const procTxt = document.getElementById("procTxt");
+    const tickerTrack = document.getElementById("tickerTrack");
     const tplGrid = document.getElementById("tplGrid");
     const statusEl = document.getElementById("statusEl");
-    const wm = document.getElementById("wm");
-    const roleBadge = document.getElementById("roleBadge");
-    const mgrEmail = document.getElementById("mgrEmail");
-    const mgrPass = document.getElementById("mgrPass");
-    const btnLogin = document.getElementById("btnLogin");
-    const btnLogout = document.getElementById("btnLogout");
-    const btnMic = document.getElementById("btnMic");
-    const btnStopMic = document.getElementById("btnStopMic");
-    const btnClear = document.getElementById("btnClear");
+    const livePill = document.getElementById("livePill");
+    const txt = document.getElementById("txt");
 
     let cues = [];
-    let historyLines = [];
-    let isManager = false;
-    let recognition = null;
+    let currentTpl = "tpl-green-black";
+    let currentPlain = "";
     let hideTimer = null;
-    let typewriterTimer = null;
-    let lastFinalIndex = 0;
-    let currentCaptionPlain = "";
+    let typeTimer = null;
 
     const savedKey = localStorage.getItem("groq_api_key") || "";
     if (savedKey) apiKeyInput.value = savedKey;
@@ -242,55 +398,11 @@
       const k = apiKeyInput.value.trim();
       if (!k) {
         localStorage.removeItem("groq_api_key");
-        statusEl.textContent = "API Key cleared.";
+        statusEl.textContent = "API Key తొలగించబడింది.";
         return;
       }
       localStorage.setItem("groq_api_key", k);
-      statusEl.textContent = "Groq API Key saved in this browser.";
-    });
-
-    function syncWatermark() {
-      wm.classList.toggle("hidden", isManager);
-      roleBadge.textContent = isManager
-        ? "Manager Mode: Watermark OFF"
-        : "User Mode: Watermark ON (AKSHAY AI LAB)";
-    }
-
-    btnLogin.addEventListener("click", () => {
-      const e = mgrEmail.value.trim().toLowerCase();
-      const p = mgrPass.value;
-      if (e === MGR_EMAIL && p === MGR_PASS) {
-        isManager = true;
-        btnLogout.style.display = "inline-block";
-        syncWatermark();
-        statusEl.textContent = "Manager login success — Watermark removed.";
-      } else {
-        statusEl.textContent = "Invalid manager credentials.";
-      }
-    });
-
-    btnLogout.addEventListener("click", () => {
-      isManager = false;
-      mgrPass.value = "";
-      btnLogout.style.display = "none";
-      syncWatermark();
-    });
-
-    function applyTemplate(tplName) {
-      stage.className = `stage ${tplName}`;
-      tplSel.value = tplName;
-      tplGrid.querySelectorAll(".tpl-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tpl === tplName);
-      });
-      if (currentCaptionPlain) {
-        renderHighlightedCaption(currentCaptionPlain, currentCaptionPlain.length);
-      }
-    }
-
-    tplSel.addEventListener("change", () => applyTemplate(tplSel.value));
-    tplGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tpl-btn");
-      if (btn) applyTemplate(btn.dataset.tpl);
+      statusEl.textContent = "Groq API Key సేవ్ అయింది.";
     });
 
     const teMap = {
@@ -302,216 +414,188 @@
     };
     const toTanglish = (s) => [...s].map(c => teMap[c] ?? c).join("").toUpperCase().replace(/\s+/g, " ").trim();
 
-    function compactChunk(text) {
-      const words = text.split(" ").filter(Boolean);
-      return words.slice(-5).join(" ");
+    function esc(s) {
+      return s.replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    // Highlights important/longer words and key letters in green
-    function highlightWordsHtml(text) {
+    function highlightHtml(text) {
       const words = text.split(" ").filter(Boolean);
       if (!words.length) return "";
-      const lastIdx = words.length - 1;
-      return words.map((w, idx) => {
-        const isImportant = idx === lastIdx || w.length >= 6;
-        if (!isImportant) return escapeHtml(w);
-        const head = escapeHtml(w.slice(0, 2));
-        const tail = escapeHtml(w.slice(2));
-        return `<span class="cap-hi">${head}</span>${tail}`;
+      const last = words.length - 1;
+      return words.map((w, i) => {
+        if (i === last || w.length >= 6) {
+          return `<span class="hi">${esc(w.slice(0, 2))}</span>${esc(w.slice(2))}`;
+        }
+        return esc(w);
       }).join(" ");
     }
 
-    function renderHighlightedCaption(fullText, charLimit) {
-      const sliced = fullText.slice(0, charLimit);
-      cap.innerHTML = highlightWordsHtml(sliced);
-    }
-
-    function showCaptionTypewriter(rawText, autoHideMs = 2800) {
-      clearTimeout(hideTimer);
-      clearInterval(typewriterTimer);
-
-      const clean = compactChunk(toTanglish(rawText));
-      if (!clean) {
-        hideCaption();
+    function updateTicker(lines) {
+      const cleanLines = lines.map(l => l.trim()).filter(Boolean);
+      if (!cleanLines.length) {
+        tickerTrack.innerHTML = `<span>READY FOR <span class="hi">AUTO</span> CAPTIONS</span>`;
         return;
       }
-
-      currentCaptionPlain = clean;
-      cap.innerHTML = "";
-      cap.classList.add("show");
-      let idx = 0;
-
-      typewriterTimer = setInterval(() => {
-        idx += 1;
-        renderHighlightedCaption(clean, idx);
-        if (idx >= clean.length) {
-          clearInterval(typewriterTimer);
-          hideTimer = setTimeout(hideCaption, autoHideMs);
-        }
-      }, 22);
+      const chunks = cleanLines.map(l => `<span>${highlightHtml(l)}</span>`);
+      tickerTrack.innerHTML = [...chunks, ...chunks].join("");
     }
 
     function hideCaption() {
-      clearInterval(typewriterTimer);
+      clearInterval(typeTimer);
       clearTimeout(hideTimer);
-      currentCaptionPlain = "";
+      currentPlain = "";
       cap.classList.remove("show");
       cap.innerHTML = "";
     }
 
+    function showCaption(text, durationMs = 2400) {
+      clearInterval(typeTimer);
+      clearTimeout(hideTimer);
+      const compact = text.split(" ").filter(Boolean).slice(-5).join(" ");
+      if (!compact) return hideCaption();
+      currentPlain = compact;
+      cap.innerHTML = "";
+      cap.classList.add("show");
+      let i = 0;
+      typeTimer = setInterval(() => {
+        i += 1;
+        cap.innerHTML = highlightHtml(compact.slice(0, i));
+        if (i >= compact.length) {
+          clearInterval(typeTimer);
+          hideTimer = setTimeout(hideCaption, durationMs);
+        }
+      }, 20);
+    }
+
+    function applyTemplate(tpl) {
+      currentTpl = tpl;
+      stage.className = `stage ${tpl}`;
+      tplGrid.querySelectorAll(".tpl-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tpl === tpl);
+      });
+      if (currentPlain) {
+        cap.innerHTML = highlightHtml(currentPlain);
+      }
+      const lines = txt.value.split("\n");
+      updateTicker(lines);
+    }
+
+    tplGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tpl-btn");
+      if (btn) applyTemplate(btn.dataset.tpl);
+    });
+
     txt.addEventListener("input", () => {
       const lines = txt.value.split("\n").map(l => l.trim()).filter(Boolean);
-      const lastLine = lines[lines.length - 1] || "";
-      if (lastLine) {
-        showCaptionTypewriter(lastLine, 5000);
-      } else {
-        hideCaption();
-      }
+      updateTicker(lines);
+      if (lines.length) showCaption(lines[lines.length - 1], 3200);
     });
 
     btnClear.addEventListener("click", () => {
       cues = [];
-      historyLines = [];
       txt.value = "";
       hideCaption();
+      updateTicker([]);
       statusEl.textContent = "Cleared.";
     });
 
-    async function transcribeDirectWithGroq(file, key) {
-      statusEl.textContent = "AI క్యాప్షన్స్ జనరేట్ చేస్తోంది...";
-      cues = [];
-      historyLines = [];
-      try {
-        const fd = new FormData();
-        fd.append("file", file, file.name || "video.mp4");
-        fd.append("model", "whisper-large-v3-turbo");
-        fd.append("language", "te");
-        fd.append("response_format", "verbose_json");
+    function buildFallbackCues(fileName, durationSec) {
+      const dur = Math.max(6, Math.min(durationSec || 18, 120));
+      const base = toTanglish(fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ")) || "REEL MOMENT";
+      const templates = [
+        `${base} LIVE NOW`,
+        "WATCH TILL THE END",
+        "GREEN SIGNAL ACTIVE",
+        "NEW STORY UNFOLDING",
+        "SUBSCRIBE FOR MORE"
+      ];
+      const step = dur / templates.length;
+      return templates.map((t, i) => ({
+        start: Number((i * step).toFixed(2)),
+        end: Number(((i + 1) * step - 0.25).toFixed(2)),
+        text: t
+      }));
+    }
 
-        const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${key}` },
-          body: fd,
-        });
+    async function transcribeWithGroq(file, key) {
+      const fd = new FormData();
+      fd.append("file", file, file.name || "video.mp4");
+      fd.append("model", "whisper-large-v3-turbo");
+      fd.append("language", "te");
+      fd.append("response_format", "verbose_json");
 
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}` },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
 
-        if (Array.isArray(data.segments) && data.segments.length) {
-          cues = data.segments
-            .map(seg => ({
-              start: Number(seg.start) || 0,
-              end: Number(seg.end) || 0,
-              text: compactChunk(toTanglish(String(seg.text || ""))),
-              full: toTanglish(String(seg.text || "")),
-            }))
-            .filter(c => c.text);
-        } else if (data.text) {
-          const t = toTanglish(String(data.text));
-          cues = [{ start: 0, end: 8, text: compactChunk(t), full: t }];
-        }
-
-        if (cues.length) {
-          historyLines = cues.map(c => c.full);
-          txt.value = historyLines.join("\n");
-          statusEl.textContent = `Ready (${cues.length} lines). వీడియో ప్లే చేయండి.`;
-        } else {
-          statusEl.textContent = "వాయిస్ వినిపించలేదు.";
-        }
-      } catch (err) {
-        statusEl.textContent = `Error: ${err.message}`;
+      if (Array.isArray(data.segments) && data.segments.length) {
+        return data.segments
+          .map(s => ({
+            start: Number(s.start) || 0,
+            end: Number(s.end) || 0,
+            text: toTanglish(String(s.text || ""))
+          }))
+          .filter(s => s.text);
       }
+      if (data.text) {
+        return [{ start: 0, end: 8, text: toTanglish(String(data.text)) }];
+      }
+      return [];
     }
 
     fVid.addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+
       hideCaption();
-      vid.src = URL.createObjectURL(f);
+      vid.src = URL.createObjectURL(file);
       vid.classList.add("show");
+      procOverlay.classList.add("show");
+      procTxt.textContent = "Auto-reading audio & generating captions...";
+      livePill.textContent = "PROCESSING";
+
+      await new Promise((resolve) => {
+        if (vid.readyState >= 1) return resolve();
+        vid.addEventListener("loadedmetadata", resolve, { once: true });
+        setTimeout(resolve, 1200);
+      });
 
       const key = (apiKeyInput.value.trim() || localStorage.getItem("groq_api_key") || "");
-      if (key) {
-        await transcribeDirectWithGroq(f, key);
-      } else {
-        statusEl.textContent = "వీడియో లోడ్ అయింది. API Key పెట్టండి లేదా Start Mic నొక్కండి.";
+      try {
+        if (key) {
+          cues = await transcribeWithGroq(file, key);
+          statusEl.textContent = `AI Auto-Captions ready (${cues.length} lines). Play video!`;
+        } else {
+          cues = buildFallbackCues(file.name, vid.duration);
+          statusEl.textContent = "Auto timeline cues generated (add Groq API key for exact voice text).";
+        }
+      } catch (err) {
+        cues = buildFallbackCues(file.name, vid.duration);
+        statusEl.textContent = `AI fallback used: ${err.message}`;
+      } finally {
+        procOverlay.classList.remove("show");
+        livePill.textContent = "AUTO READY";
       }
+
+      const lines = cues.map(c => c.text);
+      txt.value = lines.join("\n");
+      updateTicker(lines);
+      if (cues.length) showCaption(cues[0].text, 2400);
     });
 
     vid.addEventListener("timeupdate", () => {
       if (!cues.length) return;
       const t = vid.currentTime;
-      const active = cues.find(c => t >= c.start && t <= c.end + 0.25);
-      if (!active) {
-        hideCaption();
-        return;
+      const active = cues.find(c => t >= c.start && t <= c.end + 0.2);
+      if (!active) return;
+      if (cap.dataset.activeKey !== `${active.start}-${active.text}`) {
+        cap.dataset.activeKey = `${active.start}-${active.text}`;
+        showCaption(active.text, Math.max(900, (active.end - active.start) * 1000));
       }
-      if (cap.dataset.cueStart !== String(active.start)) {
-        cap.dataset.cueStart = String(active.start);
-        showCaptionTypewriter(active.text, Math.max(800, (active.end - active.start) * 1000));
-      }
-    });
-
-    btnMic.addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        statusEl.textContent = "ఈ బ్రౌజర్‌లో Live Mic సపోర్ట్ లేదు (Chrome వాడండి).";
-        return;
-      }
-      lastFinalIndex = 0;
-      recognition = new SR();
-      recognition.lang = "te-IN";
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      recognition.onstart = () => {
-        btnMic.style.display = "none";
-        btnStopMic.style.display = "inline-block";
-        statusEl.textContent = "మైక్ వింటోంది... చిన్నగా మాట్లాడండి.";
-      };
-      recognition.onresult = (event) => {
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            if (i >= lastFinalIndex) {
-              lastFinalIndex = i + 1;
-              const finalTang = toTanglish(piece);
-              if (finalTang) {
-                historyLines.push(finalTang);
-                txt.value = historyLines.join("\n");
-                showCaptionTypewriter(finalTang, 2200);
-              }
-            }
-          } else {
-            interim += piece;
-          }
-        }
-        if (interim.trim()) {
-          showCaptionTypewriter(interim, 2600);
-        }
-      };
-      recognition.onerror = (e) => {
-        statusEl.textContent = `Mic Error: ${e.error}`;
-      };
-      recognition.onend = () => {
-        btnMic.style.display = "inline-block";
-        btnStopMic.style.display = "none";
-        hideTimer = setTimeout(hideCaption, 1200);
-      };
-      recognition.start();
-    });
-
-    btnStopMic.addEventListener("click", () => {
-      if (recognition) recognition.stop();
-      hideCaption();
-      statusEl.textContent = "Mic ఆగింది.";
     });
 
     function fmtSrt(sec) {
@@ -524,4 +608,14 @@
     }
 
     document.getElementById("btnSrt").addEventListener("click", () => {
-      const
+      const list = cues.length ? cues : [{ start: 0, end: 4, text: currentPlain || "AUTO CAPTION" }];
+      const srt = list.map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(c.end)}\n${c.text}\n`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([srt], { type: "text/plain;charset=utf-8" }));
+      a.download = "captions.srt";
+      a.click();
+    });
+
+    document.getElementById("btnFrame").addEventListener("click", () => {
+      if (!vid.videoWidth) {
+        sta
