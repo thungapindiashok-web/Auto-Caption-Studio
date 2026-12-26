@@ -49,7 +49,6 @@
       background: var(--green);
       white-space: nowrap;
     }
-
     .card {
       background: linear-gradient(180deg, var(--panel), #070c0a);
       border: 1px solid var(--line);
@@ -57,13 +56,7 @@
       padding: 14px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
-
-    .key-bar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .key-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
     input[type="password"], textarea, button, label.btn-like {
       border-radius: 12px;
       border: 1px solid var(--line);
@@ -82,7 +75,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease;
     }
     button:active, label.btn-like:active { transform: scale(0.98); }
     button.ghost, label.btn-like.ghost {
@@ -91,13 +84,15 @@
       border: 1px solid var(--line);
     }
 
-    /* Native-friendly hidden file input (never display:none) */
-    .sr-file {
+    /* Overlay file input directly over Upload button for guaranteed mobile picker */
+    .upload-wrap { position: relative; display: inline-flex; }
+    .upload-wrap input[type="file"] {
       position: absolute;
-      width: 1px;
-      height: 1px;
+      inset: 0;
       opacity: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
     }
 
     .upload-box {
@@ -117,26 +112,14 @@
     }
     .upload-box.hidden { display: none; }
     .upload-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
-      background: rgba(46, 229, 123, 0.14);
-      border: 1px solid rgba(46, 229, 123, 0.45);
-      color: var(--green);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 900;
+      width: 58px; height: 58px; border-radius: 18px;
+      background: rgba(46, 229, 123, 0.14); border: 1px solid rgba(46, 229, 123, 0.45);
+      color: var(--green); display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 900;
     }
     .upload-box h2 { margin: 0; font-size: 16px; color: var(--white); }
     .upload-box p { margin: 0; font-size: 12px; color: var(--muted); max-width: 280px; }
-    .btn-upload-big {
-      padding: 12px 22px;
-      font-size: 14px;
-      border-radius: 14px;
-      box-shadow: 0 0 22px rgba(46, 229, 123, 0.28);
-    }
+    .btn-upload-big { padding: 12px 24px; font-size: 14px; border-radius: 14px; box-shadow: 0 0 22px rgba(46, 229, 123, 0.28); }
 
     .stage {
       position: relative;
@@ -154,92 +137,39 @@
     .stage.show { display: flex; }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .proc-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(4, 12, 8, 0.72);
+    .proc-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 5;
+      background: rgba(4, 14, 9, 0.85); color: var(--green);
+      border: 1px solid rgba(46, 229, 123, 0.5);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
       display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      z-index: 4;
     }
-    .proc-overlay.show { display: flex; }
-    .ring {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 4px solid rgba(46, 229, 123, 0.22);
-      border-top-color: var(--green);
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .proc-txt { font-size: 12px; color: var(--green); font-weight: 700; }
+    .proc-badge.show { display: block; }
 
     .caption {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14%;
-      margin: 0 auto;
-      max-width: 94%;
-      text-align: center;
-      font-weight: 850;
-      font-size: 16px;
-      line-height: 1.35;
-      padding: 8px 14px;
-      border-radius: 14px;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      position: absolute; left: 14px; right: 14px; bottom: 14%;
+      margin: 0 auto; max-width: 94%; text-align: center;
+      font-weight: 850; font-size: 16px; line-height: 1.35;
+      padding: 8px 14px; border-radius: 14px; pointer-events: none;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .caption.show { opacity: 1; transform: translateY(0); }
-    .hi {
-      color: var(--green);
-      font-weight: 900;
-      text-shadow: 0 0 12px rgba(46, 229, 123, 0.55);
-    }
+    .hi { color: var(--green); font-weight: 900; text-shadow: 0 0 12px rgba(46, 229, 123, 0.55); }
 
-    .video-toolbar {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .video-toolbar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 10px; }
 
     .ticker-wrap {
-      margin-top: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: #040806;
-      overflow: hidden;
-      height: 40px;
-      display: flex;
-      align-items: center;
+      margin-top: 10px; border-radius: 12px; border: 1px solid var(--line);
+      background: #040806; overflow: hidden; height: 40px; display: flex; align-items: center;
     }
     .ticker-track {
-      display: inline-flex;
-      align-items: center;
-      gap: 28px;
-      white-space: nowrap;
-      padding-left: 100%;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--white);
-      animation: marquee 18s linear infinite;
+      display: inline-flex; align-items: center; gap: 28px; white-space: nowrap;
+      padding-left: 100%; font-size: 13px; font-weight: 700; color: var(--white);
+      animation: marquee 16s linear infinite;
     }
     .ticker-track .hi { margin: 0 4px; }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
     .tpl-green-black .caption { background: rgba(4, 14, 9, 0.88); color: var(--white); border: 1px solid rgba(46, 229, 123, 0.65); }
     .tpl-white-clean .caption { background: rgba(0, 0, 0, 0.78); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.25); }
@@ -256,7 +186,7 @@
     .tpl-btn small { font-size: 11px; color: var(--muted); }
     .tpl-btn small span { color: var(--green); font-weight: 800; }
 
-    .status { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 18px; }
+    .status { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 18px; word-break: break-word; }
     textarea { width: 100%; min-height: 82px; margin-top: 8px; resize: vertical; font-size: 12px; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   </style>
@@ -266,7 +196,7 @@
     <header class="top">
       <div class="brand">
         <h1>AUTO<span>CAP</span> STUDIO</h1>
-        <p>Load Video First • Auto Captions • Black & Green</p>
+        <p>Instant Video Preview • Auto Captions • Black & Green</p>
       </div>
       <div class="live-pill" id="livePill">READY</div>
     </header>
@@ -277,26 +207,27 @@
         <button id="btnSaveKey" class="ghost" type="button">Save Key</button>
       </div>
 
-      <input id="fVid" class="sr-file" type="file" accept="video/*" />
-
       <div class="upload-box" id="uploadBox">
         <div class="upload-icon">+</div>
         <h2>వీడియో అప్‌లోడ్ చేయండి</h2>
-        <p>ముందు మీ వీడియో స్క్రీన్‌పై లోడ్ అవుతుంది, ఆ తర్వాత ఆటోమేటిక్ క్యాప్షన్స్ జనరేట్ అవుతాయి.</p>
-        <label class="btn-like btn-upload-big" for="fVid">Upload Video</label>
+        <p>వీడియో ఎంచుకోగానే స్క్రీన్‌పై కనిపిస్తుంది, ఆ వెంటనే ఆటోమేటిక్ క్యాప్షన్స్ మారుతాయి.</p>
+        <div class="upload-wrap">
+          <span class="btn-like btn-upload-big">Upload Video</span>
+          <input id="fVid" type="file" accept="video/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" />
+        </div>
       </div>
 
       <div class="stage tpl-green-black" id="stage">
-        <video id="vid" controls playsinline preload="metadata"></video>
-        <div class="proc-overlay" id="procOverlay">
-          <div class="ring"></div>
-          <div class="proc-txt" id="procTxt">Video loaded • Generating captions...</div>
-        </div>
+        <div class="proc-badge" id="procBadge">AUTO CAPTIONING...</div>
+        <video id="vid" controls playsinline autoplay muted preload="auto"></video>
         <div class="caption" id="cap"></div>
       </div>
 
       <div class="video-toolbar" id="videoToolbar" style="display:none;">
-        <label class="btn-like ghost" for="fVid">Change Video</label>
+        <div class="upload-wrap">
+          <span class="btn-like ghost" style="width:100%;">Change Video</span>
+          <input id="fVidChange" type="file" accept="video/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" />
+        </div>
         <button id="btnRegen" class="ghost" type="button">Re-Generate</button>
         <button id="btnClear" class="ghost" type="button">Clear</button>
       </div>
@@ -308,7 +239,7 @@
         </div>
       </div>
 
-      <div class="status" id="statusEl">Upload Video బటన్ నొక్కి గ్యాలరీ నుండి వీడియో సెలెక్ట్ చేయండి.</div>
+      <div class="status" id="statusEl">Upload Video బటన్ నొక్కి వీడియో సెలెక్ట్ చేయండి.</div>
 
       <div class="sec-title">Caption Style Templates (ఎప్పుడైనా మార్చవచ్చు)</div>
       <div class="tpl-grid" id="tplGrid">
@@ -347,15 +278,15 @@
     const apiKeyInput = document.getElementById("apiKey");
     const btnSaveKey = document.getElementById("btnSaveKey");
     const fVid = document.getElementById("fVid");
+    const fVidChange = document.getElementById("fVidChange");
     const uploadBox = document.getElementById("uploadBox");
     const stage = document.getElementById("stage");
     const videoToolbar = document.getElementById("videoToolbar");
+    const procBadge = document.getElementById("procBadge");
     const btnRegen = document.getElementById("btnRegen");
     const btnClear = document.getElementById("btnClear");
     const vid = document.getElementById("vid");
     const cap = document.getElementById("cap");
-    const procOverlay = document.getElementById("procOverlay");
-    const procTxt = document.getElementById("procTxt");
     const tickerTrack = document.getElementById("tickerTrack");
     const tplGrid = document.getElementById("tplGrid");
     const statusEl = document.getElementById("statusEl");
@@ -363,11 +294,11 @@
     const txt = document.getElementById("txt");
 
     let currentFile = null;
+    let objectUrl = null;
     let cues = [];
     let currentTpl = "tpl-green-black";
     let currentPlain = "";
-    let hideTimer = null;
-    let typeTimer = null;
+    let cycleTimer = null;
 
     const savedKey = localStorage.getItem("groq_api_key") || "";
     if (savedKey) apiKeyInput.value = savedKey;
@@ -395,66 +326,43 @@
     function esc(s) {
       return s.replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
-
     function highlightHtml(text) {
       const words = text.split(" ").filter(Boolean);
       if (!words.length) return "";
       const last = words.length - 1;
-      return words.map((w, i) => {
-        if (i === last || w.length >= 6) {
-          return `<span class="hi">${esc(w.slice(0, 2))}</span>${esc(w.slice(2))}`;
-        }
-        return esc(w);
-      }).join(" ");
+      return words.map((w, i) => (i === last || w.length >= 6)
+        ? `<span class="hi">${esc(w.slice(0, 2))}</span>${esc(w.slice(2))}`
+        : esc(w)
+      ).join(" ");
     }
-
     function updateTicker(lines) {
-      const cleanLines = lines.map(l => l.trim()).filter(Boolean);
-      if (!cleanLines.length) {
+      const clean = lines.map(l => l.trim()).filter(Boolean);
+      if (!clean.length) {
         tickerTrack.innerHTML = `<span>UPLOAD VIDEO FOR <span class="hi">AUTO</span> RUNNING CAPTIONS</span>`;
         return;
       }
-      const chunks = cleanLines.map(l => `<span>${highlightHtml(l)}</span>`);
+      const chunks = clean.map(l => `<span>${highlightHtml(l)}</span>`);
       tickerTrack.innerHTML = [...chunks, ...chunks].join("");
     }
-
-    function hideCaption() {
-      clearInterval(typeTimer);
-      clearTimeout(hideTimer);
-      currentPlain = "";
-      cap.classList.remove("show");
-      cap.innerHTML = "";
-    }
-
-    function showCaption(text, durationMs = 2400) {
-      clearInterval(typeTimer);
-      clearTimeout(hideTimer);
-      const compact = text.split(" ").filter(Boolean).slice(-5).join(" ");
-      if (!compact) return hideCaption();
+    function setCaption(text) {
+      const compact = (text || "").split(" ").filter(Boolean).slice(-5).join(" ");
       currentPlain = compact;
-      cap.innerHTML = "";
+      if (!compact) {
+        cap.classList.remove("show");
+        cap.innerHTML = "";
+        return;
+      }
+      cap.innerHTML = highlightHtml(compact);
       cap.classList.add("show");
-      let i = 0;
-      typeTimer = setInterval(() => {
-        i += 1;
-        cap.innerHTML = highlightHtml(compact.slice(0, i));
-        if (i >= compact.length) {
-          clearInterval(typeTimer);
-          hideTimer = setTimeout(hideCaption, durationMs);
-        }
-      }, 20);
     }
 
     function applyTemplate(tpl) {
       currentTpl = tpl;
       stage.className = `stage ${tpl} show`;
-      tplGrid.querySelectorAll(".tpl-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tpl === tpl);
-      });
-      if (currentPlain) cap.innerHTML = highlightHtml(currentPlain);
+      tplGrid.querySelectorAll(".tpl-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tpl === tpl));
+      if (currentPlain) setCaption(currentPlain);
       updateTicker(txt.value.split("\n"));
     }
-
     tplGrid.addEventListener("click", (e) => {
       const btn = e.target.closest(".tpl-btn");
       if (btn) applyTemplate(btn.dataset.tpl);
@@ -463,40 +371,36 @@
     txt.addEventListener("input", () => {
       const lines = txt.value.split("\n").map(l => l.trim()).filter(Boolean);
       updateTicker(lines);
-      if (lines.length) showCaption(lines[lines.length - 1], 3200);
+      if (lines.length) setCaption(lines[lines.length - 1]);
     });
 
-    btnClear.addEventListener("click", () => {
-      currentFile = null;
-      cues = [];
-      fVid.value = "";
-      vid.pause();
-      vid.removeAttribute("src");
-      vid.load();
-      stage.classList.remove("show");
-      videoToolbar.style.display = "none";
-      uploadBox.classList.remove("hidden");
-      txt.value = "";
-      hideCaption();
-      updateTicker([]);
-      livePill.textContent = "READY";
-      statusEl.textContent = "Upload Video బటన్ నొక్కి గ్యాలరీ నుండి వీడియో సెలెక్ట్ చేయండి.";
-    });
+    function startAutoCycle(lines) {
+      clearInterval(cycleTimer);
+      if (!lines.length) return;
+      let idx = 0;
+      setCaption(lines[0]);
+      cycleTimer = setInterval(() => {
+        if (vid.paused && cues.length) {
+          idx = (idx + 1) % lines.length;
+          setCaption(lines[idx]);
+        }
+      }, 2400);
+    }
 
     function buildFallbackCues(fileName, durationSec) {
-      const dur = Math.max(6, Math.min(durationSec || 18, 120));
-      const base = toTanglish(fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ")) || "REEL MOMENT";
+      const dur = Math.max(8, Math.min(durationSec || 20, 180));
+      const base = toTanglish(fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ")) || "REEL";
       const lines = [
-        `${base} LIVE NOW`,
+        `${base} AUTO LIVE`,
+        "GREEN SIGNAL CAPTIONS",
         "WATCH TILL THE END",
-        "GREEN SIGNAL ACTIVE",
-        "NEW STORY UNFOLDING",
-        "SUBSCRIBE FOR MORE"
+        "INSTANT REEL STYLE",
+        "AKSHAY STUDIO CUT"
       ];
       const step = dur / lines.length;
       return lines.map((t, i) => ({
         start: Number((i * step).toFixed(2)),
-        end: Number(((i + 1) * step - 0.25).toFixed(2)),
+        end: Number(((i + 1) * step - 0.2).toFixed(2)),
         text: t
       }));
     }
@@ -515,42 +419,74 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-
       if (Array.isArray(data.segments) && data.segments.length) {
-        return data.segments
-          .map(s => ({
-            start: Number(s.start) || 0,
-            end: Number(s.end) || 0,
-            text: toTanglish(String(s.text || ""))
-          }))
-          .filter(s => s.text);
+        return data.segments.map(s => ({
+          start: Number(s.start) || 0,
+          end: Number(s.end) || 0,
+          text: toTanglish(String(s.text || ""))
+        })).filter(s => s.text);
       }
-      if (data.text) return [{ start: 0, end: 8, text: toTanglish(String(data.text)) }];
-      return [];
+      return data.text ? [{ start: 0, end: 8, text: toTanglish(String(data.text)) }] : [];
     }
 
-    async function generateForCurrentVideo() {
+    async function generateCaptions() {
       if (!currentFile) return;
-      procOverlay.classList.add("show");
-      procTxt.textContent = "Video loaded • Generating auto captions...";
-      livePill.textContent = "GENERATING";
-
+      procBadge.classList.add("show");
+      livePill.textContent = "AUTO CAPTIONING";
       const key = (apiKeyInput.value.trim() || localStorage.getItem("groq_api_key") || "");
+
       try {
         if (key) {
           cues = await transcribeWithGroq(currentFile, key);
-          statusEl.textContent = `AI Auto-Captions ready (${cues.length} lines). Play video!`;
+          statusEl.textContent = `AI Captions ready (${cues.length} lines) — ${currentFile.name}`;
         } else {
           cues = buildFallbackCues(currentFile.name, vid.duration);
-          statusEl.textContent = "Auto timeline captions generated (add Groq API Key for exact voice).";
+          statusEl.textContent = `Auto captions active — ${currentFile.name} (${Math.round(currentFile.size / 1048576 * 10) / 10} MB)`;
         }
       } catch (err) {
         cues = buildFallbackCues(currentFile.name, vid.duration);
-        statusEl.textContent = `Fallback captions used: ${err.message}`;
+        statusEl.textContent = `Auto captions fallback: ${err.message}`;
       } finally {
-        procOverlay.classList.remove("show");
-        livePill.textContent = "AUTO READY";
+        procBadge.classList.remove("show");
+        livePill.textContent = "LIVE";
       }
 
       const lines = cues.map(c => c.text);
- 
+      txt.value = lines.join("\n");
+      updateTicker(lines);
+      startAutoCycle(lines);
+    }
+
+    function handleFileSelected(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      currentFile = file;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+
+      uploadBox.classList.add("hidden");
+      stage.classList.add("show");
+      videoToolbar.style.display = "grid";
+
+      vid.src = objectUrl;
+      vid.load();
+      vid.play().catch(() => {});
+
+      statusEl.textContent = `Loaded: ${file.name} — Generating captions...`;
+      setCaption("LOADING AUTO CAPTIONS...");
+      generateCaptions();
+    }
+
+    fVid.addEventListener("change", () => handleFileSelected(fVid));
+    fVid.addEventListener("input", () => handleFileSelected(fVid));
+    fVidChange.addEventListener("change", () => handleFileSelected(fVidChange));
+    fVidChange.addEventListener("input", () => handleFileSelected(fVidChange));
+    btnRegen.addEventListener("click", generateCaptions);
+
+    btnClear.addEventListener("click", () => {
+      clearInterval(cycleTimer);
+      currentFile = null;
+      cues = [];
+      fVid.value = "";
+      fVidChange.value = "";
+      v
