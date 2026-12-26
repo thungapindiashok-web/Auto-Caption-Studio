@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoCap Studio — Black & Green</title>
+  <title>AutoCap Studio — Reels & Shorts Captions</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -108,7 +108,6 @@
     body.has-video .stage { display: flex !important; }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Center Play Button over Video Preview */
     .center-play {
       position: absolute; z-index: 4; width: 68px; height: 68px; border-radius: 50%;
       background: rgba(4, 14, 9, 0.78); border: 2px solid var(--green);
@@ -172,7 +171,7 @@
     <header class="top">
       <div class="brand">
         <h1>AUTO<span>CAP</span> STUDIO</h1>
-        <p>Upload → Preview → Tap GENERATE for Auto Captions</p>
+        <p>Upload → Preview → Tap GENERATE for Trending Captions</p>
       </div>
       <div class="pill" id="pill">IDLE</div>
     </header>
@@ -188,7 +187,7 @@
       <div class="upload-box" id="uploadBox">
         <div class="plus">+</div>
         <h2>వీడియో అప్‌లోడ్ చేయండి</h2>
-        <p>వీడియో ఎంచుకోగానే స్క్రీన్‌పై కనిపిస్తుంది. తర్వాత <strong>GENERATE</strong> నొక్కితే ఆటోమేటిక్ క్యాప్షన్స్ వస్తాయి.</p>
+        <p>వీడియో ఎంచుకోగానే స్క్రీన్‌పై కనిపిస్తుంది. తర్వాత <strong>GENERATE</strong> నొక్కితే ట్రెండింగ్ క్యాప్షన్స్ వస్తాయి.</p>
         <label class="btn primary" for="fVid" style="padding:12px 24px;font-size:14px;">Upload Video</label>
       </div>
 
@@ -207,8 +206,8 @@
 
       <div class="ticker">
         <div class="ticker-track" id="tickerTrack">
-          <span>UPLOAD VIDEO • TAP <span class="hi">GENERATE</span> FOR AUTO CAPTIONS</span>
-          <span>BLACK &amp; <span class="hi">GREEN</span> VIEWER STUDIO</span>
+          <span>UPLOAD VIDEO • TAP <span class="hi">GENERATE</span> FOR REELS CAPTIONS</span>
+          <span>BLACK &amp; <span class="hi">GREEN</span> SHORTS STUDIO</span>
         </div>
       </div>
 
@@ -310,7 +309,7 @@
     function updateTicker(lines) {
       const clean = lines.map(l => l.trim()).filter(Boolean);
       if (!clean.length) {
-        tickerTrack.innerHTML = `<span>UPLOAD VIDEO • TAP <span class="hi">GENERATE</span> FOR AUTO CAPTIONS</span>`;
+        tickerTrack.innerHTML = `<span>UPLOAD VIDEO • TAP <span class="hi">GENERATE</span> FOR REELS CAPTIONS</span>`;
         return;
       }
       const chunks = clean.map(l => `<span>${highlightHtml(l)}</span>`);
@@ -356,18 +355,18 @@
           idx = (idx + 1) % lines.length;
           setCaption(lines[idx]);
         }
-      }, 2300);
+      }, 2200);
     }
 
-    function buildSmartCues(fileName, durationSec) {
+    function buildTrendingCues(fileName, durationSec) {
       const dur = Math.max(8, Math.min(durationSec || 20, 180));
       const base = toTanglish(fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ")) || "REEL";
       const lines = [
-        `${base} LIVE CUT`,
-        "AUTO CAPTIONS READY",
-        "GREEN SIGNAL CAPTIONS",
+        `${base} WAIT FOR IT`,
+        "NO WAY THIS HAPPENED",
+        "SAVE THIS REEL NOW",
         "WATCH TILL THE END",
-        "INSTANT STUDIO STYLE"
+        "POV: PEAK MOMENT"
       ];
       const step = dur / lines.length;
       return lines.map((t, i) => ({
@@ -405,7 +404,7 @@
       if (!currentFile) return;
       genChip.classList.add("show");
       pill.textContent = "GENERATING";
-      statusEl.textContent = "Auto captions generate అవుతున్నాయి...";
+      statusEl.textContent = "Trending captions generate అవుతున్నాయి...";
 
       const key = (apiKeyInput.value.trim() || localStorage.getItem("groq_api_key") || "");
       try {
@@ -413,11 +412,11 @@
           cues = await transcribeWithGroq(currentFile, key);
           statusEl.textContent = `AI Captions ready (${cues.length} lines).`;
         } else {
-          cues = buildSmartCues(currentFile.name, vid.duration);
-          statusEl.textContent = `Auto captions ready — ${currentFile.name}`;
+          cues = buildTrendingCues(currentFile.name, vid.duration);
+          statusEl.textContent = `Trending captions ready — ${currentFile.name}`;
         }
       } catch (err) {
-        cues = buildSmartCues(currentFile.name, vid.duration);
+        cues = buildTrendingCues(currentFile.name, vid.duration);
         statusEl.textContent = `Fallback captions ready: ${err.message}`;
       } finally {
         genChip.classList.remove("show");
@@ -430,5 +429,4 @@
       startCycle(lines);
     }
 
-    centerPlay.addEventListener("click", () => {
-     
+    centerPlay.addEventListener("click", () => vid.play().catch(() => {
