@@ -83,17 +83,7 @@
       color: var(--txt);
       border: 1px solid var(--line);
     }
-
-    /* Overlay file input directly over Upload button for guaranteed mobile picker */
-    .upload-wrap { position: relative; display: inline-flex; }
-    .upload-wrap input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
+    .sr-file { position: fixed; left: -9999px; opacity: 0; }
 
     .upload-box {
       width: 100%;
@@ -110,7 +100,9 @@
       padding: 20px;
       text-align: center;
     }
-    .upload-box.hidden { display: none; }
+    body.has-video .upload-box,
+    .upload-box.hidden { display: none !important; }
+
     .upload-icon {
       width: 58px; height: 58px; border-radius: 18px;
       background: rgba(46, 229, 123, 0.14); border: 1px solid rgba(46, 229, 123, 0.45);
@@ -134,7 +126,8 @@
       align-items: center;
       justify-content: center;
     }
-    .stage.show { display: flex; }
+    body.has-video .stage,
+    .stage.show { display: flex !important; }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .proc-badge {
@@ -157,7 +150,8 @@
     .caption.show { opacity: 1; transform: translateY(0); }
     .hi { color: var(--green); font-weight: 900; text-shadow: 0 0 12px rgba(46, 229, 123, 0.55); }
 
-    .video-toolbar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 10px; }
+    .video-toolbar { display: none; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 10px; }
+    body.has-video .video-toolbar { display: grid !important; }
 
     .ticker-wrap {
       margin-top: 10px; border-radius: 12px; border: 1px solid var(--line);
@@ -207,14 +201,13 @@
         <button id="btnSaveKey" class="ghost" type="button">Save Key</button>
       </div>
 
+      <input id="fVid" class="sr-file" type="file" accept="video/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" />
+
       <div class="upload-box" id="uploadBox">
         <div class="upload-icon">+</div>
         <h2>వీడియో అప్‌లోడ్ చేయండి</h2>
         <p>వీడియో ఎంచుకోగానే స్క్రీన్‌పై కనిపిస్తుంది, ఆ వెంటనే ఆటోమేటిక్ క్యాప్షన్స్ మారుతాయి.</p>
-        <div class="upload-wrap">
-          <span class="btn-like btn-upload-big">Upload Video</span>
-          <input id="fVid" type="file" accept="video/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" />
-        </div>
+        <label class="btn-like btn-upload-big" for="fVid">Upload Video</label>
       </div>
 
       <div class="stage tpl-green-black" id="stage">
@@ -223,11 +216,8 @@
         <div class="caption" id="cap"></div>
       </div>
 
-      <div class="video-toolbar" id="videoToolbar" style="display:none;">
-        <div class="upload-wrap">
-          <span class="btn-like ghost" style="width:100%;">Change Video</span>
-          <input id="fVidChange" type="file" accept="video/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" />
-        </div>
+      <div class="video-toolbar" id="videoToolbar">
+        <label class="btn-like ghost" for="fVid">Change Video</label>
         <button id="btnRegen" class="ghost" type="button">Re-Generate</button>
         <button id="btnClear" class="ghost" type="button">Clear</button>
       </div>
@@ -278,7 +268,6 @@
     const apiKeyInput = document.getElementById("apiKey");
     const btnSaveKey = document.getElementById("btnSaveKey");
     const fVid = document.getElementById("fVid");
-    const fVidChange = document.getElementById("fVidChange");
     const uploadBox = document.getElementById("uploadBox");
     const stage = document.getElementById("stage");
     const videoToolbar = document.getElementById("videoToolbar");
@@ -358,7 +347,7 @@
 
     function applyTemplate(tpl) {
       currentTpl = tpl;
-      stage.className = `stage ${tpl} show`;
+      stage.className = `stage ${tpl}`;
       tplGrid.querySelectorAll(".tpl-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tpl === tpl));
       if (currentPlain) setCaption(currentPlain);
       updateTicker(txt.value.split("\n"));
@@ -457,15 +446,14 @@
       startAutoCycle(lines);
     }
 
-    function handleFileSelected(inputEl) {
-      const file = inputEl.files?.[0];
-      if (!file) return;
+    function showVideoMode(file) {
       currentFile = file;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(file);
 
-      uploadBox.classList.add("hidden");
-      stage.classList.add("show");
+      document.body.classList.add("has-video");
+      uploadBox.style.display = "none";
+      stage.style.display = "flex";
       videoToolbar.style.display = "grid";
 
       vid.src = objectUrl;
@@ -477,10 +465,16 @@
       generateCaptions();
     }
 
-    fVid.addEventListener("change", () => handleFileSelected(fVid));
-    fVid.addEventListener("input", () => handleFileSelected(fVid));
-    fVidChange.addEventListener("change", () => handleFileSelected(fVidChange));
-    fVidChange.addEventListener("input", () => handleFileSelected(fVidChange));
+    function checkInputFile() {
+      const file = fVid.files && fVid.files[0];
+      if (file && file !== currentFile) showVideoMode(file);
+    }
+
+    fVid.addEventListener("change", checkInputFile);
+    fVid.addEventListener("input", checkInputFile);
+    window.addEventListener("focus", () => setTimeout(checkInputFile, 250));
+    setInterval(checkInputFile, 700);
+
     btnRegen.addEventListener("click", generateCaptions);
 
     btnClear.addEventListener("click", () => {
@@ -488,5 +482,15 @@
       currentFile = null;
       cues = [];
       fVid.value = "";
-      fVidChange.value = "";
-      v
+      document.body.classList.remove("has-video");
+      uploadBox.style.display = "flex";
+      stage.style.display = "none";
+      videoToolbar.style.display = "none";
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      txt.value = "";
+      setCaption("");
+      updateTicker([]);
+      livePill.textContent = "READY";
+      statusEl.textContent = "Uploa
